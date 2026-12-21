@@ -1,0 +1,10 @@
+## Interface: 16001
+## Title: ForeverRP
+## Notes: Personal RP drafts. Copy to companion; paste and send manually.
+## Author: Mason-WOW-Classic
+## Version: 0.6.0
+Core.lua
+RecentTargets.lua
+Context.lua
+Chat.lua
+UI.lua

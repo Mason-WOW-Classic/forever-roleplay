@@ -74,7 +74,7 @@ class AddonTests(unittest.TestCase):
         self.lua.execute('''
             function UnitExists() return true end
             function UnitIsUnit() return false end
-            function UnitName(unit) return string.rep('名字', 50) .. unit end
+            function UnitName(unit) return string.rep('名字', 30) .. unit end
             function UnitClass() return '牧师' end
         ''')
         snapshot = self.rp.CaptureContext()
@@ -95,8 +95,16 @@ class AddonTests(unittest.TestCase):
             function methods:GetChecked() return self.checked end
             function methods:IsShown() return self.shown end
             function methods:Show() self.shown = true end
-            function methods:Hide() self.shown = false end
+            function methods:Hide()
+                self.shown = false
+                if self.scripts.OnHide then self.scripts.OnHide(self) end
+            end
             function methods:SetFocus() focused = self end
+            function methods:ClearFocus() if focused == self then focused = nil end end
+            function methods:GetHeight() return 50 end
+            function methods:GetVerticalScroll() return rawget(self, 'scroll') or 0 end
+            function methods:GetVerticalScrollRange() return 300 end
+            function methods:SetVerticalScroll(value) self.scroll = value end
             local newWidget
             function methods:CreateFontString() return newWidget('FontString') end
             newWidget = function(kind)
@@ -107,8 +115,9 @@ class AddonTests(unittest.TestCase):
                 widgets[#widgets+1] = widget
                 return widget
             end
-            function CreateFrame(kind)
+            function CreateFrame(kind, name, parent)
                 local widget = newWidget(kind)
+                widget.parent = parent
                 widget.TitleText = newWidget('FontString')
                 return widget
             end
@@ -166,6 +175,56 @@ class AddonTests(unittest.TestCase):
         self.rp.HandleTargetHistoryEvent('ZONE_CHANGED_NEW_AREA')
         self.assertEqual(context.GetText(context), '')
         self.assertEqual(request.GetText(request), '')
+        source.SetText(source, '缺1坦')
+        globals.click(globals.findButton('准备复制'))
+        result.SetText(result, 'Need 1 tank!')
+        source.SetText(source, '缺1奶')
+        self.assertEqual(request.GetText(request), '')
+        self.assertEqual(result.GetText(result), '')
+        globals.click(globals.findButton('放入聊天框（不发送）'))
+        self.assertIsNone(globals.openedChat)
+        globals.click(globals.findButton('准备复制'))
+        result.SetText(result, 'Need 1 healer!')
+        calls = []
+        globals.recordHandoff = lambda text, channel, expressive: calls.append((text, channel, expressive)) or True
+        self.lua.execute('local _, rp = ...; function rp.HandoffToChat(...) return recordHandoff(...) end', 'ForeverRP', self.rp)
+        globals.click(globals.findButton('放入聊天框（不发送）'))
+        self.assertEqual(calls, [('Need 1 healer!', 'SAY', True)])
+        self.assertIsNone(globals.focused)
+        source.scripts.OnCursorChanged(source, 0, -200, 1, 14)
+        self.assertEqual(source.parent.scroll, 164)
+        source.scripts.OnCursorChanged(source, 0, -10, 1, 14)
+        self.assertEqual(source.parent.scroll, 10)
+        source.scripts.OnCursorChanged(source, 0, -1000, 1, 14)
+        self.assertEqual(source.parent.scroll, 300)
+
+    def test_secret_guard_errors_skip_context_and_normal_budget_is_enforced(self):
+        self.lua.execute('''
+            function GetRealZoneText() return 'Hidden' end
+            function issecretvalue() error('cannot inspect') end
+        ''')
+        self.assertEqual(self.rp.CaptureContext(), '')
+        self.assertIsInstance(self.rp.CheckResult('x' * 141, False), tuple)
+        self.assertEqual(self.rp.CheckResult('x' * 255, True), 'x' * 255)
+
+    def test_context_skips_markup_controls_and_oversized_public_names(self):
+        self.lua.execute('''
+            function GetRealZoneText() return 'bad|Kzone' end
+            function GetZoneText() return string.rep('x',201) end
+            function GetSubZoneText() return 'Westfall' end
+            function UnitExists() return false end
+            function UnitIsUnit() return false end
+            function UnitName(unit) if unit == 'party1' then return 'bad\\nname' end end
+        ''')
+        self.assertEqual(self.rp.CaptureContext(), '地点：Westfall')
+
+    def test_maximum_valid_draft_and_context_fit_the_clipboard_transport(self):
+        source = 'a' + '\n\t\\"' * 499 + 'z'
+        context = 'b' + '\n\t\\"' * 999 + 'z'
+        wire = self.rp.Request(source, True, context)
+        self.assertLessEqual(len(wire.encode('utf-16-le')) + 2, 32768)
+        self.assertEqual(parse_request(wire), DraftRequest(source, 'expressive', context))
+        self.assertIsInstance(self.rp.Request('bad\x01draft', True, ''), tuple)
 
 
 if __name__ == '__main__': unittest.main()

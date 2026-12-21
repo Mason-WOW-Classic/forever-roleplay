@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import re
 from pathlib import Path
 from zipfile import ZipFile
 
@@ -11,6 +12,14 @@ ROOT_FILES = {"README.md", "LICENSE", "Start.cmd", "Launch.ps1",
               "config.example.json", ".gitignore", ".gitattributes"}
 SOURCE_DIRS = {"companion", "addon", "docs", "tests", "tools", ".github"}
 SUFFIXES = {".py", ".lua", ".toc", ".md", ".yml", ".yaml"}
+
+
+def project_version():
+    toc = (ROOT / 'addon/ForeverRP/ForeverRP_Forever.toc').read_text(encoding='utf-8')
+    match = re.search(r'^## Version: (\d+\.\d+\.\d+)$', toc, re.MULTILINE)
+    if not match:
+        raise ValueError('Missing semantic version in Forever TOC')
+    return match[1]
 
 
 def source_files():
@@ -44,7 +53,7 @@ def manifest_bytes():
         data = path.read_bytes()
         records.append({"path": path.relative_to(ROOT).as_posix(),
                         "bytes": len(data), "sha256": digest(data)})
-    return (json.dumps({"schema": 1, "project": "ForeverRP", "version": "0.5.0",
+    return (json.dumps({"schema": 1, "project": "ForeverRP", "version": project_version(),
                         "files": records}, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
 
 

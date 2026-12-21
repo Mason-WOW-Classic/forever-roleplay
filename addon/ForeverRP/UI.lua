@@ -23,17 +23,64 @@ local function label(text, y)
 end
 
 local function edit(y, height)
-    local box = CreateFrame("EditBox", nil, frame, "InputBoxTemplate")
-    box:SetPoint("TOPLEFT", 25, y)
-    box:SetSize(565, height)
+    local background = CreateFrame("Frame", nil, frame, "BackdropTemplate")
+    background:SetPoint("TOPLEFT", 20, y)
+    background:SetSize(580, height)
+    background:SetBackdrop({bgFile = "Interface\\Buttons\\WHITE8X8"})
+    background:SetBackdropColor(0, 0, 0, 0.45)
+    local scroll = CreateFrame("ScrollFrame", nil, background)
+    scroll:SetPoint("TOPLEFT", 5, -3)
+    scroll:SetPoint("BOTTOMRIGHT", -25, 3)
+    local box = CreateFrame("EditBox", nil, scroll)
+    box:SetSize(540, height - 6)
     box:SetMultiLine(true)
     box:SetAutoFocus(false)
     box:SetFontObject(ChatFontNormal)
     box:SetMaxLetters(0)
+    box:SetMaxBytes(0)
     box:SetTextInsets(5, 5, 6, 6)
     box:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
     -- Enter never sends: it only clears this draft box's focus.
     box:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
+    scroll:SetScrollChild(box)
+    -- Use native primitives rather than a legacy scroll-frame template.
+    local slider = CreateFrame("Slider", nil, background)
+    slider:SetPoint("TOPRIGHT", -3, -4)
+    slider:SetPoint("BOTTOMRIGHT", -3, 4)
+    slider:SetWidth(14)
+    slider:SetOrientation("VERTICAL")
+    slider:SetMinMaxValues(0, 1)
+    slider:SetValueStep(1)
+    slider:SetThumbTexture("Interface\\Buttons\\UI-ScrollBar-Knob")
+    local thumb = slider:GetThumbTexture()
+    if thumb then thumb:SetSize(14, 24) end
+    slider:SetValue(0)
+    slider:SetScript("OnValueChanged", function(_, value) scroll:SetVerticalScroll(value) end)
+    scroll:SetScript("OnVerticalScroll", function(_, value)
+        if slider:GetValue() ~= value then slider:SetValue(value) end
+    end)
+    scroll:SetScript("OnScrollRangeChanged", function(_, _, range)
+        slider:SetMinMaxValues(0, math.max(1, range))
+        slider:SetEnabled(range > 0)
+        if scroll:GetVerticalScroll() > range then scroll:SetVerticalScroll(range) end
+    end)
+    local function wheel(_, delta)
+        scroll:SetVerticalScroll(math.max(0, math.min(scroll:GetVerticalScroll() - delta * 30,
+            scroll:GetVerticalScrollRange())))
+    end
+    scroll:EnableMouseWheel(true)
+    scroll:SetScript("OnMouseWheel", wheel)
+    box:EnableMouseWheel(true)
+    box:SetScript("OnMouseWheel", wheel)
+    box:SetScript("OnCursorChanged", function(_, _, cursorY, _, cursorHeight)
+        scroll:UpdateScrollChildRect()
+        local top, visible = scroll:GetVerticalScroll(), scroll:GetHeight()
+        local cursor = -cursorY
+        local desired = top
+        if cursor < top then desired = cursor
+        elseif cursor + cursorHeight > top + visible then desired = cursor + cursorHeight - visible end
+        scroll:SetVerticalScroll(math.max(0, math.min(desired, scroll:GetVerticalScrollRange())))
+    end)
     return box
 end
 
@@ -61,6 +108,15 @@ local preparedSource
 local preparedMode
 local preparedContext
 local capturedContext
+local function invalidate()
+    preparedSource, preparedMode, preparedContext = nil, nil, nil
+    request:SetText("")
+    result:SetText("")
+end
+source:SetScript("OnTextChanged", invalidate)
+frame:SetScript("OnHide", function()
+    source:ClearFocus(); context:ClearFocus(); request:ClearFocus(); result:ClearFocus()
+end)
 local expressive = CreateFrame("CheckButton", nil, frame, "UICheckButtonTemplate")
 expressive:SetPoint("TOPLEFT", 165, -132)
 expressive:SetChecked(false)
@@ -68,9 +124,7 @@ local modeLabel = expressive:CreateFontString(nil, "OVERLAY", "GameFontHighlight
 modeLabel:SetPoint("LEFT", expressive, "RIGHT", 3, 0)
 modeLabel:SetText("发挥模式（可加梗）")
 expressive:SetScript("OnClick", function()
-    preparedSource = nil
-    request:SetText("")
-    result:SetText("")
+    invalidate()
     status:SetText("模式已切换，请重新准备并 Ctrl+C；不要粘贴旧结果。")
 end)
 button("准备复制", 20, -132, 130, function()
@@ -122,15 +176,13 @@ end
 RP.StartTargetTracking()
 context:SetScript("OnTextChanged", function()
     if preparedMode then
-        preparedSource = nil
-        request:SetText("")
-        result:SetText("")
+        invalidate()
     end
 end)
 
 -- Channel is explicit. No inference from current group/last whisper target.
-local channels = { {"说", "/s "}, {"队伍", "/p "}, {"团队", "/raid "},
-                   {"公会", "/g "}, {"战场/副本", "/i "} }
+local channels = { {"说", "SAY"}, {"队伍", "PARTY"}, {"团队", "RAID"},
+                   {"公会", "GUILD"}, {"战场/副本", "INSTANCE_CHAT"} }
 local channelIndex = 1
 local channelButton
 channelButton = button("频道：说", 20, -532, 140, function()
@@ -144,29 +196,35 @@ button("放入聊天框（不发送）", 175, -532, 220, function()
         status:SetText("原句、模式或背景已变化，请重新准备、复制并等待新结果。")
         return
     end
-    local text, err = RP.CheckResult(result:GetText())
+    local text, err = RP.CheckResult(result:GetText(), preparedMode)
     if not text then status:SetText(err); return end
-    local openChat = ChatFrameUtil and ChatFrameUtil.OpenChat or ChatFrame_OpenChat
-    if not openChat then
-        status:SetText("当前客户端聊天接口不可用。请关闭面板，在原生聊天框手动 Ctrl+V。")
-        return
-    end
     source:ClearFocus()
     request:ClearFocus()
     result:ClearFocus()
     context:ClearFocus()
-    local ok = pcall(openChat, channels[channelIndex][2] .. text)
+    if type(RP.HandoffToChat) ~= "function" then
+        status:SetText("插件文件尚未全部加载，请手动重启游戏；也可在原生聊天框手动粘贴。")
+        return
+    end
+    local ok, problem = RP.HandoffToChat(text, channels[channelIndex][2], preparedMode)
     if ok then
         frame:Hide()
     else
-        status:SetText("当前客户端阻止了填入操作。请在原生聊天框手动粘贴。")
+        status:SetText(problem)
     end
 end)
 label("频道按钮可切换。原生聊天框里核对内容和频道，再按回车发送。", -572)
 
 SLASH_FOREVERRP1 = "/rp"
 SLASH_FOREVERRP2 = "/foreverrp"
-SlashCmdList.FOREVERRP = function()
+SlashCmdList.FOREVERRP = function(command)
+    if command and RP.Trim(command):lower() == "status" then
+        local version, build, _, interface = GetBuildInfo()
+        frame:Show()
+        status:SetText("ForeverRP " .. RP.version .. " | WoW " .. version .. " (" .. build
+            .. ") | Interface " .. interface .. " | " .. RP.TargetTrackingStatus())
+        return
+    end
     if frame:IsShown() then
         frame:Hide()
     else

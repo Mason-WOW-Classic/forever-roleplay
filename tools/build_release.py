@@ -1,7 +1,7 @@
 """Build reproducible source bundles without local settings, keys or caches."""
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
-from provenance import MANIFEST, ROOT, digest, source_files, verify_archive, write_manifest
+from provenance import MANIFEST, ROOT, digest, project_version, source_files, verify_archive, write_manifest
 
 
 def build(path, entries):
@@ -21,10 +21,11 @@ def main():
     dist.mkdir(exist_ok=True)
     write_manifest()
     files = source_files()
-    build(dist / "ForeverRP-v0.5.zip",
+    version = project_version()
+    build(dist / f"ForeverRP-v{version}.zip",
           [("wow-rp/" + p.relative_to(ROOT).as_posix(), p) for p in files + [MANIFEST]])
     addon = ROOT / "addon" / "ForeverRP"
-    build(dist / "ForeverRP-addon-v0.5.zip",
+    build(dist / f"ForeverRP-addon-v{version}.zip",
           [("ForeverRP/" + p.relative_to(addon).as_posix(), p)
            for p in files if p.is_relative_to(addon)])
 

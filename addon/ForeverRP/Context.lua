@@ -2,15 +2,13 @@ local _, RP = ...
 
 -- Only public UI APIs, called on the player's click. Restricted values are omitted.
 local function readable(fn, ...)
-    if type(fn) ~= "function" then return nil end
-    local ok, value = pcall(fn, ...)
-    if not ok or (issecretvalue and issecretvalue(value)) then return nil end
-    return value
+    return RP.PublicValue(fn, ...)
 end
 
 local function text(fn, ...)
     local value = readable(fn, ...)
-    if type(value) == "string" and value ~= "" then return value end
+    if type(value) == "string" and value ~= "" and #value <= 200
+        and not value:find("[%z\1-\31\127|]") then return value end
 end
 
 function RP.CaptureContext()

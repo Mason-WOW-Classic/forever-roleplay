@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "project": "ForeverRP",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "files": [
     {
       "path": ".gitattributes",
@@ -30,8 +30,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 15945,
-      "sha256": "a3a2cc137bd8bde72f6337867e73514047af0ce2cbc60f87127c490098f5e0bd"
+      "bytes": 17583,
+      "sha256": "3052882d1ccd9359e437b15b52b3e4045e384dce0ac1ed2d8ecea0772c92cddf"
     },
     {
       "path": "Start.cmd",
@@ -39,19 +39,29 @@
       "sha256": "fd9f1c2edb08d43f20d3f31bbd418db60970a1d23fdb8db2ccbc1874df494596"
     },
     {
+      "path": "addon/ForeverRP/Chat.lua",
+      "bytes": 3298,
+      "sha256": "94aa36d3cb7954cf9c2f4ea1208cb04e0ce3f01299d7f558fbbd6631aa0f1bfc"
+    },
+    {
       "path": "addon/ForeverRP/Context.lua",
-      "bytes": 2036,
-      "sha256": "7410f68da9abb1a85793a5f4f0d0fb86d05e136b778af35e02974306386416bb"
+      "bytes": 1953,
+      "sha256": "cf6618368ad701a51cd5d5a5639e011710625fb21c7ee40d1d3d12fde8f0e6a0"
     },
     {
       "path": "addon/ForeverRP/Core.lua",
-      "bytes": 1663,
-      "sha256": "a7163e07e9dc4125088a4b7d498b07fd73554bd4348f6355afc5a576bc4b3949"
+      "bytes": 2612,
+      "sha256": "97c700109471bc24794fafc80c15faa82bf677bd4fbe5c13db3333052493196b"
+    },
+    {
+      "path": "addon/ForeverRP/ForeverRP.toc",
+      "bytes": 216,
+      "sha256": "53cc250fec1ea8caf03a405b88553018f094b79bcbd05d9fb8eac8160be10e22"
     },
     {
       "path": "addon/ForeverRP/ForeverRP_Forever.toc",
-      "bytes": 207,
-      "sha256": "15e941466ec1c853f8bc68941869beb3be4cce89a9488236e8dcea9bad75a6f4"
+      "bytes": 216,
+      "sha256": "53cc250fec1ea8caf03a405b88553018f094b79bcbd05d9fb8eac8160be10e22"
     },
     {
       "path": "addon/ForeverRP/LICENSE",
@@ -65,18 +75,18 @@
     },
     {
       "path": "addon/ForeverRP/UI.lua",
-      "bytes": 6768,
-      "sha256": "ee477ccb7c60cdf748a35c34fdfc316ba5f239ec738f4dd8745e776efa37ff0e"
+      "bytes": 9507,
+      "sha256": "4995b45afad566873400a0327ce3063ddd6195699878f9fc187272ea8394e87d"
     },
     {
       "path": "companion/__init__.py",
-      "bytes": 83,
-      "sha256": "0256737f3ddceee631722528b02697dc391faadcc79c6c13f0ad95508a76e685"
+      "bytes": 106,
+      "sha256": "e74408398854754442f89838fc2a873efb270244623695b76be08fddbed534b1"
     },
     {
       "path": "companion/app.py",
-      "bytes": 15495,
-      "sha256": "71a1be0d0257210df20c4bfe0cd3901cd882833075ca7e9049694e29f4215cf8"
+      "bytes": 15532,
+      "sha256": "f9d73dfe1550b2b2b99d056cb1807711b6e9b9c3217f091c0839b279f147afbc"
     },
     {
       "path": "companion/clipboard.py",
@@ -95,13 +105,13 @@
     },
     {
       "path": "docs/ACCEPTANCE.md",
-      "bytes": 6909,
-      "sha256": "3c9be284ce7a1ed934d487edebfd91435b7fd0c5debdff49cdc14aef62310634"
+      "bytes": 7310,
+      "sha256": "fc0145f2127ebe3a503a263ea542f1488d1c1aba5e6ce7f9e7e2fc16621d83aa"
     },
     {
       "path": "docs/ARCHITECTURE.md",
-      "bytes": 5573,
-      "sha256": "5a0bcae4cfa1aaaddb04b8970d88ac31caf8d3b48ef22707e2cee390aad4c6b1"
+      "bytes": 6347,
+      "sha256": "09911bd8564dc820ac3d4be54dec9d179e5bebced98c522f2546335bbb706040"
     },
     {
       "path": "docs/CONTEXT.md",
@@ -124,6 +134,16 @@
       "sha256": "ec88e603409ad9fd3bd9f09046fdade5a019cce6a62e6a571f1bf6cfe26b3f42"
     },
     {
+      "path": "docs/LIVE-CLIENT-VALIDATION.md",
+      "bytes": 3873,
+      "sha256": "abd4f0e4332ef0ef3e27f315f96165305e817ddd83d23440e5037be349826ea7"
+    },
+    {
+      "path": "docs/MANUAL-SMOKE-TEST.md",
+      "bytes": 4091,
+      "sha256": "4d8f75cbbf22c08090d2906a42f4a4ed1eec1e8a498ba94901b1e292295590ab"
+    },
+    {
       "path": "docs/OPENAI-EVALUATION.md",
       "bytes": 6737,
       "sha256": "d67bf017cb0374f382d0c3c2ea7b29f42f47e95bb0d8efb81b17f1291c20cac0"
@@ -140,8 +160,8 @@
     },
     {
       "path": "docs/RELEASE-VERIFICATION.md",
-      "bytes": 1688,
-      "sha256": "58c6fedafcfa46ded86bbd672f7c2ea75636db1aa029ab43455870b5b7250997"
+      "bytes": 1723,
+      "sha256": "c9cd078e88cce08ddd1882f95d922de07b8c091f3d4a25b99d07924c9d3d0c0d"
     },
     {
       "path": "docs/SOL-MANUAL-EVALUATION.md",
@@ -284,6 +304,11 @@
       "sha256": "de26f36475f7b862d28c91557f627f3e0946949319d712f24c2d8e3761625945"
     },
     {
+      "path": "docs/openai-live-v060-smoke.json",
+      "bytes": 976,
+      "sha256": "421cda99d9aa0faf2497934a1471c92acbabbba6f8f59d97279cade11d774bb1"
+    },
+    {
       "path": "docs/openai-live-verified-chinese.json",
       "bytes": 7332,
       "sha256": "79d114a4c886227f914ac64ae908bdcf50e33ab961422e67385d3cc463e9df98"
@@ -295,8 +320,13 @@
     },
     {
       "path": "tests/test_addon.py",
-      "bytes": 8490,
-      "sha256": "e7475d72bce89d071210ae2a51a517ef8fc5402b85da3d81b7e0015d51a41d0d"
+      "bytes": 11838,
+      "sha256": "ed6ac8c6e3600c9634dd763d43d744cd15758a29248b1cf2ef6807a3615c3a1c"
+    },
+    {
+      "path": "tests/test_chat.py",
+      "bytes": 6550,
+      "sha256": "3e856189626b59d6edeb96179d4826e944e165048192fadb45bb2aec56be73b4"
     },
     {
       "path": "tests/test_core.py",
@@ -307,6 +337,11 @@
       "path": "tests/test_flow.py",
       "bytes": 7109,
       "sha256": "a998af77e3315589f1e5ee6e4020d493ea8b03643c486fec08eeff486a3e015a"
+    },
+    {
+      "path": "tests/test_install.py",
+      "bytes": 4661,
+      "sha256": "cb2b37e55abe053d037a051ccb50690d4f28154fd167a32085bfe823e34ea2f2"
     },
     {
       "path": "tests/test_live_eval.py",
@@ -325,8 +360,13 @@
     },
     {
       "path": "tools/build_release.py",
-      "bytes": 1276,
-      "sha256": "50dd2529dd59a290f718bb3228ff3b659e46fe6a3d3ab375b2d5cd64ccbce677"
+      "bytes": 1339,
+      "sha256": "585f3d16fefa742be5e3552bb6352d7aa8ccf30cc9ca0657de8ed7bcd9bda72a"
+    },
+    {
+      "path": "tools/install_addon.py",
+      "bytes": 4743,
+      "sha256": "fe2c27b91f59c577a17b9a9bc693be62ceff341cb8963e83c8dfcab99efff05d"
     },
     {
       "path": "tools/live_eval.py",
@@ -335,8 +375,8 @@
     },
     {
       "path": "tools/provenance.py",
-      "bytes": 4254,
-      "sha256": "1409b4db91e9e27eea1f1bfef1d5756286547b6d6a718668bd496844b241b96d"
+      "bytes": 4567,
+      "sha256": "ddcd78b5e3d16ecd48f90245e9f5bddf11f43793e02947d929b72bb415fbbc5f"
     }
   ]
 }

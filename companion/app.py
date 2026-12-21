@@ -8,6 +8,7 @@ from dataclasses import asdict
 from pathlib import Path
 from tkinter import ttk
 
+from . import __version__
 from .clipboard import ClipboardBusy, WindowsClipboard
 from .core import (SOL_MODEL, OPENAI_BASE_URL, OPENAI_MODEL, ClipboardFlow, Config, RewriteError,
                    load_api_key, make_request, rewrite)
@@ -18,7 +19,7 @@ ROOT = Path(__file__).resolve().parent.parent
 class App:
     def __init__(self, root: tk.Tk, clipboard=None):
         self.root = root
-        root.title("WoW RP · Real DonaldTrump · v0.5")
+        root.title(f"WoW RP · Real DonaldTrump · v{__version__}")
         root.geometry("820x700")
         root.minsize(720, 650)
         self.flow = ClipboardFlow()

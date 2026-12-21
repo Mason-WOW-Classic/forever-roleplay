@@ -1,0 +1,29 @@
+{
+  "started_utc": "2026-12-21T13:58:30.126315+00:00",
+  "prompt_sha256": "4d4bcff424f611143a691a89c8e37162c74807fd07570f9cdf969e37c8bc3177",
+  "note": "Two fixed synthetic drafts; no game interaction or real player/chat data. Mode/format checks do not replace human semantic review.",
+  "results": [
+    {
+      "mode": "normal",
+      "source": "等奶回蓝，先别开怪",
+      "context": "",
+      "text": "Wait for the healer to regen mana, folks. Do NOT pull yet.",
+      "model": "gpt-6.1-sol",
+      "service_tier": "ultrafast",
+      "bytes": 58,
+      "ok": true,
+      "seconds": 4.389
+    },
+    {
+      "mode": "expressive",
+      "source": "拍卖行这瓶药也太贵了",
+      "context": "地点：暴风城拍卖行",
+      "text": "That AH potion costs a FORTUNE, folks. Is the bottle gold-plated like Trump Tower?",
+      "model": "gpt-6.1-sol",
+      "service_tier": "ultrafast",
+      "bytes": 82,
+      "ok": true,
+      "seconds": 1.135
+    }
+  ]
+}

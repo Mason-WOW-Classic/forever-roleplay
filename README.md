@@ -1,6 +1,8 @@
-# ForeverRP v0.5 — Personal Preview
+# ForeverRP v0.6.0
 
-ForeverRP is a WoW RP draft rewriter with a Windows clipboard companion and a satirical **Real DonaldTrump** persona. **Normal mode is the default; Expressive mode is enabled only by manually checking a checkbox.** Copy a marked draft to trigger a rewrite, paste and review the result, then send it yourself. The addon uses ordinary UI APIs for optional scene context and does not send chat automatically. **Forever client integration is not yet verified because no test server is currently available.**
+ForeverRP is a WoW RP draft rewriter with a Windows clipboard companion and a satirical **Real DonaldTrump** persona. **Normal mode is the default; Expressive mode is enabled only by manually checking a checkbox.** Copy a marked draft to trigger a rewrite, paste and review the result, then send it yourself. The addon uses ordinary UI APIs for optional scene context and does not send chat automatically.
+
+Prepared for the released **Forever 1.60.1 client, Interface 16001**, with local build metadata checked against **1.60.1.71542**. Source/API review, offline tests and live model calls are complete. **In-game loading, input and chat acceptance still require manual verification by the player.** See the [release validation record](docs/LIVE-CLIENT-VALIDATION.md) and [manual smoke test](docs/MANUAL-SMOKE-TEST.md). No game UI automation is part of the test or installation tools.
 
 For reviewers: [architecture and data flow](docs/ARCHITECTURE.md), [source/package verification](docs/RELEASE-VERIFICATION.md), [acceptance checklist](docs/ACCEPTANCE.md). MIT license; copyright Mason-WOW-Classic. This project has no Blizzard approval or compliance certification.
 
@@ -70,19 +72,28 @@ Both modes return one physical line of text and never split it into multiple mes
 
 Local validation rejects a mismatched mode, excessive length, line breaks, empty results, commands, game escape markup, and obvious changes to explicit Arabic numerals. Invalid output is rejected rather than truncated. Full meaning, Chinese number words and translation accuracy still require player review.
 
-## When the live client is available
+## Install in the released Forever client
 
-**Version 0.5 retains the WOWRP/3 context protocol.** Recent-target collection needs the updated addon; update the companion too so it uses the passive scene-context rules. The new companion still accepts WOWRP/2 without context. WOWRP/1 lacks an explicit manual mode and is rejected with instructions to prepare a new request. Companions from v0.2 or earlier cannot handle the newer context requests.
+**Version 0.6 retains the WOWRP/3 context protocol.** Update the addon and companion together. The companion still accepts WOWRP/2 without context. WOWRP/1 lacks an explicit manual mode and is rejected with instructions to prepare a new request. Companions from v0.2 or earlier cannot handle the newer context requests.
 
-Copy the entire `addon/ForeverRP` folder into the actual Forever client's `Interface/AddOns/` directory, producing `Interface/AddOns/ForeverRP/ForeverRP_Forever.toc`. The current TOC uses the beta interface version `16001` and `_Forever` suffix; verify these against the released client.
+Copy the entire `addon/ForeverRP` folder into the actual Forever client's `Interface/AddOns/` directory. Both `ForeverRP.toc` and `ForeverRP_Forever.toc` declare Interface `16001` and load the same files. Use the `_forever_` client, not a Classic or Modern client directory.
+
+Alternatively, from the extracted source directory, use the file-only installer (replace the path if needed):
+
+```powershell
+python tools/install_addon.py --client "C:\Program Files (x86)\World of Warcraft\_forever_"
+python tools/install_addon.py --client "C:\Program Files (x86)\World of Warcraft\_forever_" --install
+```
+
+The first command only inspects the client. The second verifies source hashes, backs up replaced addon files under `dist/install-backups/`, preserves unrelated files, and installs the addon. It checks the Forever product/build and rejects an unreviewed interface version. Writing into Program Files may need an elevated terminal. The installer never launches the game or presses any keys. Fully exit and restart the game yourself after installing this update so the new TOC/source files are discovered.
 
 1. Start the companion outside the game and configure the model.
 2. In game, run `/rp` or `/foreverrp` to open the draft panel.
 3. Enter the original message and optionally enable **Expressive Mode (发挥模式)**. You can click **Read Background (读取背景)** and edit the snapshot. Preparing the request refreshes the recent non-player target list. Press **Ctrl+C** in the prepared request box.
 4. When processing finishes, press **Ctrl+V** in the addon's result box and review the text.
-5. Select a channel, click **Put in Chat Box — Do Not Send (放入聊天框（不发送）)**, review it in the native chat box, and **press Enter yourself**.
+5. Outside combat, select a channel and click **Put in Chat Box — Do Not Send (放入聊天框（不发送）)**. Review the native chat box, then **press Enter yourself** if you want to send it. During testing, press Escape to cancel instead.
 
-Changing mode or Expressive context invalidates the old prepared request locally, but the addon cannot tell the companion to revoke an already copied request. Prepare and copy a new request: the new clipboard copy invalidates the older call. Do not paste an old result again. If filling the chat box is restricted by the client, select the channel and paste manually in the native chat box. Use the native chat box directly for custom channels and whispers. Enter in the addon's edit boxes does not send chat.
+Editing the source, changing mode, or editing Expressive context clears the old prepared request and pasted preview locally, but the addon cannot tell the companion to revoke an already copied request. Prepare and copy a new request: the new clipboard copy invalidates the older call. Do not paste an old result again. The handoff refuses combat or unreadable state, an unavailable group/guild channel, an existing native draft, a changed channel, or truncated text. It opens the channel separately from the message so the slash prefix cannot consume the message budget. If handoff is unavailable, select the channel and paste manually in the native chat box. Use the native chat box directly for custom channels and whispers. Enter in the addon's edit boxes does not send chat. Long drafts, requests and context can be scrolled; `/rp status` displays the addon version, client build, interface and target-tracker status.
 
 Text beginning with WOWRP/3 is a request, not a message to send to a game channel. Its format is a persona marker followed by JSON. This example uses English source and context:
 
@@ -100,9 +111,9 @@ The companion checks the Windows clipboard sequence number every 100 ms and proc
 
 Timeouts, refusals, truncated responses and output-validation failures leave the clipboard unchanged, preserving the original request. Recent results stay in memory; if a Windows clipboard write fails, the recent-result box allows manual copying. After the window closes, an already issued HTTP request may still wait for its timeout, but cannot write back.
 
-Run `python -m unittest discover -s tests -v` to check the protocol, fake HTTP transport, mode propagation, concurrent-result invalidation, pausing and final compare-and-replace behavior. Local HTTP tests require connections to `127.0.0.1`. The full 72-test suite includes 20 Lua simulations, which need the optional developer-only Lupa runtime; see [verification instructions](docs/RELEASE-VERIFICATION.md).
+Run `python -m unittest discover -s tests -v` to check the protocol, fake HTTP transport, mode propagation, concurrent-result invalidation, pausing, final compare-and-replace behavior, chat handoff and installation rollback. Local HTTP tests require connections to `127.0.0.1`. The full 94-test suite includes 36 Lua simulations, which need the optional developer-only Lupa runtime; see [verification instructions](docs/RELEASE-VERIFICATION.md).
 
-Copy, model-call and paste behavior has been tested on the Windows desktop. See the [evaluation report](docs/SOL-MANUAL-EVALUATION.md) for manual-mode testing. Companion tests do not establish game-client compatibility: Forever loading, IME behavior, combat-time behavior, channel insertion and byte limits still need testing when the game is available. See the [acceptance checklist](docs/ACCEPTANCE.md).
+Copy, model-call and paste behavior has been tested on the Windows desktop. See the [evaluation report](docs/SOL-MANUAL-EVALUATION.md) for manual-mode testing. Companion tests do not establish game-client compatibility: Forever loading, IME behavior, combat-time behavior, channel insertion and byte limits still need manual testing in the player's client. See the [acceptance checklist](docs/ACCEPTANCE.md).
 
 ## Policy boundaries
 
