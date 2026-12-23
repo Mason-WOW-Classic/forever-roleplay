@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "project": "ForeverRP",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "files": [
     {
       "path": ".gitattributes",
@@ -30,8 +30,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 17583,
-      "sha256": "3052882d1ccd9359e437b15b52b3e4045e384dce0ac1ed2d8ecea0772c92cddf"
+      "bytes": 17586,
+      "sha256": "42db08d5e881626584badd192a1f951a088c87ad4447da4e9d4fe5810b64741f"
     },
     {
       "path": "Start.cmd",
@@ -40,8 +40,8 @@
     },
     {
       "path": "addon/ForeverRP/Chat.lua",
-      "bytes": 3298,
-      "sha256": "94aa36d3cb7954cf9c2f4ea1208cb04e0ce3f01299d7f558fbbd6631aa0f1bfc"
+      "bytes": 4103,
+      "sha256": "965258e5b6aab370d68fc11079100f6dae32452092b62624f1099829a0c46b63"
     },
     {
       "path": "addon/ForeverRP/Context.lua",
@@ -50,18 +50,18 @@
     },
     {
       "path": "addon/ForeverRP/Core.lua",
-      "bytes": 2612,
-      "sha256": "97c700109471bc24794fafc80c15faa82bf677bd4fbe5c13db3333052493196b"
+      "bytes": 2940,
+      "sha256": "0d9fa487e97689ac3f06f0dc5c133cb7fec69798b3d9cf956322910444afe8f5"
     },
     {
       "path": "addon/ForeverRP/ForeverRP.toc",
       "bytes": 216,
-      "sha256": "53cc250fec1ea8caf03a405b88553018f094b79bcbd05d9fb8eac8160be10e22"
+      "sha256": "d4365a057cf7bdcdaf06696778d3a398f8840296259a0d01f427e7adf698cf59"
     },
     {
       "path": "addon/ForeverRP/ForeverRP_Forever.toc",
       "bytes": 216,
-      "sha256": "53cc250fec1ea8caf03a405b88553018f094b79bcbd05d9fb8eac8160be10e22"
+      "sha256": "d4365a057cf7bdcdaf06696778d3a398f8840296259a0d01f427e7adf698cf59"
     },
     {
       "path": "addon/ForeverRP/LICENSE",
@@ -75,18 +75,18 @@
     },
     {
       "path": "addon/ForeverRP/UI.lua",
-      "bytes": 9507,
-      "sha256": "4995b45afad566873400a0327ce3063ddd6195699878f9fc187272ea8394e87d"
+      "bytes": 8172,
+      "sha256": "11a61fe9741e9c2ab90f55c8e24a2d03bc1e9cde5ef82b67f20c513be4d1627f"
     },
     {
       "path": "companion/__init__.py",
       "bytes": 106,
-      "sha256": "e74408398854754442f89838fc2a873efb270244623695b76be08fddbed534b1"
+      "sha256": "11d1b73ac98376d4a23e05da6457892621128eafcf3d04ec167277e4f44d6b16"
     },
     {
       "path": "companion/app.py",
-      "bytes": 15532,
-      "sha256": "f9d73dfe1550b2b2b99d056cb1807711b6e9b9c3217f091c0839b279f147afbc"
+      "bytes": 17018,
+      "sha256": "a1f3988123bdac8beefd90e01ad32cb55661cc3adcced63be020f6c322f99b4c"
     },
     {
       "path": "companion/clipboard.py",
@@ -95,23 +95,28 @@
     },
     {
       "path": "companion/core.py",
-      "bytes": 27959,
-      "sha256": "1adcc9aca0092e3b8a1decb75d2124b9a09a49c9831e106ad0a3929a964b91e9"
+      "bytes": 30001,
+      "sha256": "6542ab7a0b802bf0290a1f02407cf5829b6d10a0be2bbed86a480786a301a51b"
     },
     {
       "path": "config.example.json",
-      "bytes": 211,
-      "sha256": "bdc01a8b6a275e2464ccf857f0462e93a86d011e9b800240bb690e1ebe70ab40"
+      "bytes": 243,
+      "sha256": "bed0d790d94111325e3af4aa0057c500870bdbc3efa8930cb8bb20f4baed2686"
     },
     {
       "path": "docs/ACCEPTANCE.md",
-      "bytes": 7310,
-      "sha256": "fc0145f2127ebe3a503a263ea542f1488d1c1aba5e6ce7f9e7e2fc16621d83aa"
+      "bytes": 7718,
+      "sha256": "1b66936fb85d07aa13687ee13f089f5959d188c0421a6b4e365fbb02788b10e6"
     },
     {
       "path": "docs/ARCHITECTURE.md",
-      "bytes": 6347,
-      "sha256": "09911bd8564dc820ac3d4be54dec9d179e5bebced98c522f2546335bbb706040"
+      "bytes": 7368,
+      "sha256": "335c0937e4e20f42378e43c54e301a10364086c1ce9ade3b0c23f011a2bacbeb"
+    },
+    {
+      "path": "docs/COMPACT-WORKFLOW.md",
+      "bytes": 4570,
+      "sha256": "96a98734bc7be2ebe4fbfee78358f7e74ee432bbb4fa2f87721b30e05e97be66"
     },
     {
       "path": "docs/CONTEXT.md",
@@ -135,13 +140,13 @@
     },
     {
       "path": "docs/LIVE-CLIENT-VALIDATION.md",
-      "bytes": 3873,
-      "sha256": "abd4f0e4332ef0ef3e27f315f96165305e817ddd83d23440e5037be349826ea7"
+      "bytes": 4015,
+      "sha256": "a8920b324fc091fa9f8110478000ec58e1bd2d3e7285face09b2c67fe17371c0"
     },
     {
       "path": "docs/MANUAL-SMOKE-TEST.md",
-      "bytes": 4091,
-      "sha256": "4d8f75cbbf22c08090d2906a42f4a4ed1eec1e8a498ba94901b1e292295590ab"
+      "bytes": 4527,
+      "sha256": "eebae86f437deccbae10f08843786f9c6fbc52b476544aac78b7e99bfff3a2bf"
     },
     {
       "path": "docs/OPENAI-EVALUATION.md",
@@ -160,8 +165,8 @@
     },
     {
       "path": "docs/RELEASE-VERIFICATION.md",
-      "bytes": 1723,
-      "sha256": "c9cd078e88cce08ddd1882f95d922de07b8c091f3d4a25b99d07924c9d3d0c0d"
+      "bytes": 1724,
+      "sha256": "ae82d1ef145decd9479da38df567f62b5f74e0c2bb6ff862d5aec6eab4bdd0c0"
     },
     {
       "path": "docs/SOL-MANUAL-EVALUATION.md",
@@ -309,6 +314,11 @@
       "sha256": "421cda99d9aa0faf2497934a1471c92acbabbba6f8f59d97279cade11d774bb1"
     },
     {
+      "path": "docs/openai-live-v070-smoke.json",
+      "bytes": 1138,
+      "sha256": "ce0cd5b806bec3820b00197237ad5d9a6f8133adc0b176a3c38c8c95c64e8dd4"
+    },
+    {
       "path": "docs/openai-live-verified-chinese.json",
       "bytes": 7332,
       "sha256": "79d114a4c886227f914ac64ae908bdcf50e33ab961422e67385d3cc463e9df98"
@@ -320,23 +330,23 @@
     },
     {
       "path": "tests/test_addon.py",
-      "bytes": 11838,
-      "sha256": "ed6ac8c6e3600c9634dd763d43d744cd15758a29248b1cf2ef6807a3615c3a1c"
+      "bytes": 11942,
+      "sha256": "8624c8744e578a19b642e77700fe9cd73f773aac56a33ccac1639ccf9af8a362"
     },
     {
       "path": "tests/test_chat.py",
-      "bytes": 6550,
-      "sha256": "3e856189626b59d6edeb96179d4826e944e165048192fadb45bb2aec56be73b4"
+      "bytes": 7390,
+      "sha256": "a2c58ef39952a886b749a64f06f81aee2cd6dd9688cc88d7f62aec20b2615036"
     },
     {
       "path": "tests/test_core.py",
-      "bytes": 12074,
-      "sha256": "01b1218807095d4a18e3015b9bb8f64e3721dcd4a36a3f79c82aaf575b33ea78"
+      "bytes": 13979,
+      "sha256": "357e907afda80158d19a02ff84deec626328dd75b50a8dc44446857c2d8813c0"
     },
     {
       "path": "tests/test_flow.py",
-      "bytes": 7109,
-      "sha256": "a998af77e3315589f1e5ee6e4020d493ea8b03643c486fec08eeff486a3e015a"
+      "bytes": 10192,
+      "sha256": "6cd711f6a407ca36d69c23ddf63aa969109ca3c1dd328a979cd428f72c8f06ee"
     },
     {
       "path": "tests/test_install.py",

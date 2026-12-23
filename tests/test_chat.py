@@ -145,6 +145,25 @@ class ChatHandoffTests(unittest.TestCase):
         self.refused()
         self.assertEqual(self.g.writes, 0)
 
+    def test_current_chat_preserves_party_and_does_not_guess_whisper_or_custom_channels(self):
+        self.g.grouped = True
+        self.g.box.channel = 'PARTY'
+        self.assertTrue(self.rp.HandoffToCurrentChat('Need 1 healer!'))
+        self.assertEqual(self.g.box.channel, 'PARTY')
+        self.assertEqual(self.g.openedPrefix, '/p ')
+        self.g.box.text = ''
+        for channel in ('WHISPER', 'CHANNEL', None):
+            self.g.box.channel = channel
+            refused = self.rp.HandoffToCurrentChat('Hello!')
+            self.assertIsNone(refused[0])
+        self.assertEqual(self.g.opens, 1)
+
+    def test_focus_override_cannot_receive_or_erase_a_draft(self):
+        self.g.CHAT_FOCUS_OVERRIDE = self.lua.table()
+        self.refused()
+        self.assertEqual(self.g.opens, 0)
+        self.assertEqual(self.g.writes, 0)
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -5,7 +5,8 @@ from dataclasses import replace
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from companion.core import (NORMAL_BYTES, ClipboardFlow, Config, DraftRequest, PREFIX, RewriteError,
-                            make_request, parse_request, rewrite, validate_output)
+                            make_request, make_desktop_request, parse_request, resolve_request, rewrite, validate_output,
+                            DESKTOP_PREFIX)
 
 
 class CoreTests(unittest.TestCase):
@@ -13,8 +14,34 @@ class CoreTests(unittest.TestCase):
         self.assertEqual(parse_request(make_request("找一坦一奶").replace("\n", "\r\n")), DraftRequest("找一坦一奶", "normal"))
 
     def test_only_explicit_requests(self):
-        for text in ("password", "先杀奶", "WOWRP/4\nReal DonaldTrump\nhello", "WOWRP/1\nOther\nhello"):
+        for text in ("password", "先杀奶", "WOWRP/5\nReal DonaldTrump\nhello", "WOWRP/1\nOther\nhello"):
             self.assertIsNone(parse_request(text))
+
+    def test_v4_delegates_mode_to_windows_and_discards_context_in_normal(self):
+        draft = parse_request(make_desktop_request('缺1奶', '地点：死亡矿井'))
+        self.assertEqual(draft, DraftRequest('缺1奶', None, '地点：死亡矿井'))
+        self.assertEqual(resolve_request(draft, False, 'Windows补充'), DraftRequest('缺1奶', 'normal', ''))
+        self.assertEqual(resolve_request(draft, True, 'Windows补充'),
+                         DraftRequest('缺1奶', 'expressive', 'Windows补充\n地点：死亡矿井'))
+        self.assertEqual(resolve_request(draft, True, 'Windows补充', False).context, 'Windows补充')
+
+    def test_v4_rejects_embedded_mode_malformed_fields_and_invalid_unicode(self):
+        for payload in ({'mode':'expressive','source':'hi','context':''}, {'source':'hi'},
+                        {'source':[],'context':''}, {'source':'hi','context':[]},
+                        {'source':'hi','context':'\ud800'}, {'source':'hi','context':'bad\0data'}):
+            with self.assertRaises(RewriteError):
+                parse_request(DESKTOP_PREFIX + json.dumps(payload))
+        with self.assertRaises(RewriteError): parse_request(DESKTOP_PREFIX + 'not json')
+
+    def test_combined_desktop_game_context_budget_is_not_silently_truncated(self):
+        with self.assertRaises(RewriteError):
+            resolve_request(DraftRequest('hi', None, 'x'*3000), True, 'y'*2000)
+        self.assertEqual(resolve_request(DraftRequest('hi', None, 'x'*3000), True, 'y'*2000, False).context, 'y'*2000)
+
+    def test_legacy_explicit_modes_are_not_overridden_by_windows(self):
+        for mode in ('normal', 'expressive'):
+            draft = parse_request(make_request('hi', mode, 'game data'))
+            self.assertEqual(resolve_request(draft, mode == 'normal', 'desktop'), draft)
 
     def test_empty_and_oversized_rejected(self):
         for source in ("  ", "中" * 667, "a\0b"):

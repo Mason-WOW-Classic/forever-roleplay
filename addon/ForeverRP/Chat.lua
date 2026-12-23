@@ -9,7 +9,7 @@ local channels = {
     INSTANCE_CHAT = {prefix = "/i ", available = function() return RP.PublicValue(IsInGroup, LE_PARTY_CATEGORY_INSTANCE) end},
 }
 
-function RP.HandoffToChat(text, channel, expressive)
+function RP.HandoffToChat(text, channel, expressive, expectedBox)
     local valid, err = RP.CheckResult(text, expressive)
     if not valid then return nil, err end
     local choice = channels[channel]
@@ -26,6 +26,9 @@ function RP.HandoffToChat(text, channel, expressive)
         return nil, "当前客户端聊天接口不可用，请在原生聊天框手动 Ctrl+V。"
     end
     local previous = RP.PublicValue(util.ChooseBoxForSend)
+    if CHAT_FOCUS_OVERRIDE ~= nil or (expectedBox and previous ~= expectedBox) then
+        return nil, "原生聊天框被其他界面接管或已变化，请手动选择频道、粘贴。"
+    end
     if not previous or RP.PublicValue(previous.GetText, previous) ~= "" then
         return nil, "原生聊天框已有草稿或内容不可读，未覆盖；请先手动处理该草稿。"
     end
@@ -56,4 +59,17 @@ function RP.HandoffToChat(text, channel, expressive)
     end
     if reason then return nil, reason end
     return true
+end
+
+function RP.HandoffToCurrentChat(text)
+    local util = ChatFrameUtil
+    if type(util) ~= "table" or type(util.ChooseBoxForSend) ~= "function" then
+        return nil, "当前客户端聊天接口不可用，请在原生聊天框手动粘贴。"
+    end
+    local box = RP.PublicValue(util.ChooseBoxForSend)
+    local channel = box and RP.PublicValue(box.GetChatType, box)
+    if not channels[channel] then
+        return nil, "密语、自定义或不可读频道请在原生聊天框手动粘贴；不会自动改为说。"
+    end
+    return RP.HandoffToChat(text, channel, nil, box)
 end

@@ -4,14 +4,14 @@ import json
 import queue
 import tkinter as tk
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from pathlib import Path
 from tkinter import ttk
 
 from . import __version__
 from .clipboard import ClipboardBusy, WindowsClipboard
 from .core import (SOL_MODEL, OPENAI_BASE_URL, OPENAI_MODEL, ClipboardFlow, Config, RewriteError,
-                   load_api_key, make_request, rewrite)
+                   load_api_key, make_desktop_request, resolve_request, rewrite)
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -20,8 +20,8 @@ class App:
     def __init__(self, root: tk.Tk, clipboard=None):
         self.root = root
         root.title(f"WoW RP · Real DonaldTrump · v{__version__}")
-        root.geometry("820x700")
-        root.minsize(720, 650)
+        root.geometry("860x760")
+        root.minsize(760, 720)
         self.flow = ClipboardFlow()
         self.pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="rp-llm")
         self.events = queue.Queue()
@@ -42,6 +42,7 @@ class App:
         self.tier = tk.StringVar(value=self.config.service_tier)
         self.secret = tk.StringVar()
         self.expressive = tk.BooleanVar(value=False)
+        self.include_game_context = tk.BooleanVar(value=self.config.include_game_context)
         self._build()
         root.update_idletasks()
         self.clipboard = clipboard or WindowsClipboard(root.winfo_id())
@@ -65,7 +66,9 @@ class App:
         outer = ttk.Frame(self.root, padding=18)
         outer.pack(fill="both", expand=True)
         ttk.Label(outer, text="Real DonaldTrump", font=("Segoe UI", 20, "bold")).pack(anchor="w")
-        ttk.Label(outer, text="默认正常改写 · 手动勾选发挥才可加梗 · 复制触发 · 自己发送").pack(anchor="w", pady=(3, 12))
+        ttk.Label(outer, text="游戏宏 /rp → 输入并点改写 → Ctrl+C → 听到叮声 → Ctrl+V 预览").pack(anchor="w", pady=(3, 6))
+        ttk.Checkbutton(outer, text="发挥模式（作用于游戏和桌面试用；不勾选为正常模式）",
+                        variable=self.expressive, command=self.style_changed).pack(anchor="w", pady=(0, 6))
         ttk.Label(outer, textvariable=self.status, wraplength=750, foreground="#175a7a").pack(fill="x", pady=(0, 12))
         tabs = ttk.Notebook(outer)
         tabs.pack(fill="both", expand=True)
@@ -94,8 +97,10 @@ class App:
         tabs.add(panel, text="无游戏试用")
         background = ttk.Frame(tabs, padding=12)
         tabs.add(background, text="发挥背景")
+        ttk.Checkbutton(background, text="附带游戏请求中的地点、队友和最近目标（仅发挥模式发给模型）",
+                        variable=self.include_game_context, command=self.context_policy_changed).pack(anchor="w", pady=(0, 6))
         ttk.Label(background, text="仅发挥模式附带。可填写地点、队友名字和职业、当前情境；留空也能改写。", wraplength=730).pack(anchor="w")
-        ttk.Label(background, text="这些内容会随发挥请求发送给所选模型。只在本次会话保留；正常模式不附带。", wraplength=730).pack(anchor="w", pady=6)
+        ttk.Label(background, text="这里的补充背景会与可选游戏背景合并。只在本次会话保留；正常模式全部丢弃，不发给模型。", wraplength=730).pack(anchor="w", pady=6)
         self.context = tk.Text(background, height=10, wrap="word", undo=True, font=("Microsoft YaHei UI", 11))
         self.context.pack(fill="both", expand=True, pady=6)
         self.context.bind("<<Modified>>", self.context_changed)
@@ -103,8 +108,7 @@ class App:
         ttk.Label(background, text="背景只帮助选梗，不会自动更改招募需求，也不能证明玩家的专精或副本熟练度。", wraplength=730).pack(anchor="w", pady=8)
         tabs.select(panel)
         ttk.Label(panel, text="① 输入原句，点“准备复制”。② 在请求框按 Ctrl+C。③ 听到提示后，在结果框按 Ctrl+V。", wraplength=730).pack(anchor="w")
-        ttk.Checkbutton(panel, text="发挥模式（可加贴合语境的梗；不勾选为正常模式）", variable=self.expressive, command=self.style_changed).pack(anchor="w", pady=(6, 0))
-        ttk.Label(panel, text="可在“发挥背景”页补充地点和队友；切回此页准备复制。").pack(anchor="w")
+        ttk.Label(panel, text="模式使用窗口顶部的复选框；可在“发挥背景”页补充情境。").pack(anchor="w")
         self.source = tk.Text(panel, height=2, wrap="word", undo=True, font=("Microsoft YaHei UI", 11))
         self.source.pack(fill="x", pady=6)
         self.source.insert("1.0", "找两个人打玛拉顿，一坦一奶")
@@ -123,17 +127,20 @@ class App:
         ttk.Label(panel, text="最近返回（仅本次会话；可选中手动复制）：").pack(anchor="w")
         self.result = tk.Text(panel, height=3, wrap="word", state="disabled", font=("Microsoft YaHei UI", 10))
         self.result.pack(fill="both", expand=True, pady=4)
-        ttk.Label(outer, text="WOWRP/3 支持发挥背景，兼容 WOWRP/2。只在手动复制时调用，自己发送。", wraplength=750).pack(anchor="w", pady=(10, 0))
+        ttk.Label(outer, text="游戏模式由 Windows 控制。只处理带标记的手动复制；自动更新剪贴板，自己粘贴、发送。", wraplength=750).pack(anchor="w", pady=(10, 0))
 
     def _set_mode_status(self):
-        self.status.set("监听中 · 离线模拟，不会联网。" if self.config.demo else f"监听中 · {self.config.model} / {self.config.service_tier} · 仅处理带标记请求。")
+        mode = "发挥" if self.expressive.get() else "正常"
+        provider = "离线模拟，不会联网" if self.config.demo else f"{self.config.model} / {self.config.service_tier}"
+        self.status.set(f"监听中 · {mode}模式 · {provider} · 仅处理带标记请求。")
 
     def apply(self):
         try:
             config = Config(base_url=self.url.get().strip(), model=self.model.get().strip(),
                             output_language=self.language.get(), demo=self.demo.get(),
                             timeout_seconds=self.config.timeout_seconds,
-                            api_key_env=self.config.api_key_env, service_tier=self.tier.get())
+                            api_key_env=self.config.api_key_env, service_tier=self.tier.get(),
+                            include_game_context=self.include_game_context.get())
             config.validate()
             key = self.secret.get().strip() or load_api_key(config, ROOT)
             if not config.demo and config.base_url.rstrip("/") == OPENAI_BASE_URL and not key:
@@ -180,7 +187,7 @@ class App:
         self.request.delete("1.0", "end")
         self.pasted.delete("1.0", "end")
         label = "发挥" if self.expressive.get() else "正常"
-        self.status.set(f"已选择{label}模式。旧请求已失效，请重新准备并 Ctrl+C。")
+        self.status.set(f"已选择{label}模式（游戏与桌面共用）。处理中结果已失效，请重新复制请求。")
 
     def context_changed(self, _event=None):
         if not self.context.edit_modified():
@@ -188,7 +195,17 @@ class App:
         self.context.edit_modified(False)
         if self.expressive.get():
             self.style_changed()
-            self.status.set("背景已修改，旧请求已失效；请回试用页重新准备并 Ctrl+C。")
+            self.status.set("背景已修改，处理中结果已失效；请重新复制请求。")
+
+    def context_policy_changed(self):
+        self.style_changed()
+        self.config = replace(self.config, include_game_context=self.include_game_context.get())
+        try:
+            (ROOT / "settings.json").write_text(json.dumps(asdict(self.config), ensure_ascii=False, indent=2), encoding="utf-8")
+            suffix = "保持暂停。" if not self.flow.enabled else "请重新复制请求。"
+            self.status.set("附带游戏背景设置已更新；旧请求已失效。" + suffix)
+        except OSError:
+            self.status.set("设置本次会话已生效，但无法保存到 settings.json。")
 
     def context_example(self):
         self.context.delete("1.0", "end")
@@ -197,8 +214,7 @@ class App:
     def prepare(self):
         try:
             mode = "expressive" if self.expressive.get() else "normal"
-            context = self.context.get("1.0", "end-1c") if mode == "expressive" else ""
-            wire = make_request(self.source.get("1.0", "end-1c"), mode, context)
+            wire = make_desktop_request(self.source.get("1.0", "end-1c"))
             self.pasted.delete("1.0", "end")
             self.request.delete("1.0", "end")
             self.request.insert("1.0", wire)
@@ -222,6 +238,10 @@ class App:
                 request = self.flow.observe(wire)
                 if request:
                     generation, draft = request
+                    if draft.mode is None:
+                        expressive = self.expressive.get()
+                        context = self.context.get("1.0", "end-1c") if expressive else ""
+                        draft = resolve_request(draft, expressive, context, self.config.include_game_context)
                     self.status.set("正在改写… 可以继续游戏；再次复制其他内容会使本次结果失效。")
                     if self.future:
                         self.future.cancel()  # Keep at most one queued request.

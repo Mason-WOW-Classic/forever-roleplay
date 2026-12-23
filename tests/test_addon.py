@@ -81,23 +81,22 @@ class AddonTests(unittest.TestCase):
         self.assertLessEqual(len(snapshot.encode('utf-8')), 4000)
         self.assertIn('仅列出部分队友', snapshot)
 
-    def test_ui_context_is_opt_in_and_changes_invalidate_preview(self):
+    def test_compact_ui_macro_copy_focus_editable_preview_and_stale_guards(self):
         self.lua.execute('''
-            widgets = {}; UIParent = {}; UISpecialFrames = {}; SlashCmdList = {}
+            widgets = {}; UIParent = {}; UISpecialFrames = {}; SlashCmdList = {}; ctrl = false
             local methods = {}
             function methods:SetScript(event, fn) self.scripts[event] = fn end
             function methods:SetText(value)
                 self.text = value
                 if self.scripts.OnTextChanged then self.scripts.OnTextChanged(self) end
             end
-            function methods:GetText() return self.text or '' end
-            function methods:SetChecked(value) self.checked = value end
-            function methods:GetChecked() return self.checked end
-            function methods:IsShown() return self.shown end
+            function methods:GetText() return rawget(self, 'text') or '' end
+            function methods:IsShown() return rawget(self, 'shown') or false end
             function methods:Show() self.shown = true end
             function methods:Hide()
+                local wasShown = self:IsShown()
                 self.shown = false
-                if self.scripts.OnHide then self.scripts.OnHide(self) end
+                if wasShown and self.scripts.OnHide then self.scripts.OnHide(self) end
             end
             function methods:SetFocus() focused = self end
             function methods:ClearFocus() if focused == self then focused = nil end end
@@ -109,20 +108,21 @@ class AddonTests(unittest.TestCase):
             function methods:CreateFontString() return newWidget('FontString') end
             newWidget = function(kind)
                 local widget = {kind=kind, scripts={}}
-                setmetatable(widget, {__index=function(_, key)
-                    return methods[key] or function() end
-                end})
+                setmetatable(widget, {__index=function(_, key) return methods[key] or function() end end})
                 widgets[#widgets+1] = widget
                 return widget
             end
             function CreateFrame(kind, name, parent)
                 local widget = newWidget(kind)
-                widget.parent = parent
+                widget.parent = parent; widget.frameName = name
                 widget.TitleText = newWidget('FontString')
                 return widget
             end
+            function IsControlKeyDown() return ctrl end
+            function GetBuildInfo() return '1.60.1','71542','test',16001 end
             function SendChatMessage() error('Must never send') end
-            ChatFrameUtil = {OpenChat=function(text) openedChat = text end}
+            function CopyToClipboard() error('Must require the player to press Ctrl+C') end
+            function RunMacroText() error('Must never simulate game commands') end
             function findButton(text)
                 for _, w in ipairs(widgets) do
                     if w.kind == 'Button' and w.text == text then return w end
@@ -131,72 +131,64 @@ class AddonTests(unittest.TestCase):
             function click(button) button.scripts.OnClick(button) end
         ''')
         self.lua.execute((ADDON / 'UI.lua').read_text(encoding='utf-8'), 'ForeverRP', self.rp)
-        globals = self.lua.globals()
-        widgets = list(globals.widgets.values())
-        source, context, request, result = [w for w in widgets if w.kind == 'EditBox']
-        checkbox = next(w for w in widgets if w.kind == 'CheckButton')
-        reads = []
-        self.rp.CaptureContext = lambda: reads.append(True) or '地点：西部荒野'
-        globals.click(globals.findButton('读取背景'))
-        self.assertEqual(reads, [])
-        checkbox.SetChecked(checkbox, True)
-        globals.click(checkbox)
-        globals.click(globals.findButton('读取背景'))
-        self.assertEqual(len(reads), 1)
+        g = self.lua.globals()
+        widgets = list(g.widgets.values())
+        source, preview, request = [w for w in widgets if w.kind == 'EditBox']
+        self.assertFalse(any(w.kind == 'CheckButton' for w in widgets))
+        self.assertEqual([w.text for w in widgets if w.kind == 'Button'], ['改写', '放入聊天框（不发送）'])
+        main = next(w for w in widgets if w.frameName == 'ForeverRPFrame')
+        popup = next(w for w in widgets if w.frameName == 'ForeverRPCopyFrame')
+        g.SlashCmdList.FOREVERRP('')
+        self.assertTrue(main.IsShown(main))
+        g.SlashCmdList.FOREVERRP('')
+        self.assertTrue(main.IsShown(main))  # Repeated macro click opens/focuses, never toggles closed.
+        self.rp.CaptureContext = lambda: '地点：西部荒野'
         source.SetText(source, '缺1奶')
-        globals.click(globals.findButton('准备复制'))
-        self.assertEqual(parse_request(request.GetText(request)).context, '地点：西部荒野')
-        result.SetText(result, 'Need 1 healer!')
-        self.assertIsNone(globals.openedChat)
-        context.SetText(context, '地点：死亡矿井')
-        self.assertEqual(request.GetText(request), '')
-        self.assertEqual(result.GetText(result), '')
-        globals.click(globals.findButton('放入聊天框（不发送）'))
-        self.assertIsNone(globals.openedChat)
-        context.SetText(context, '手动情境：等队友\n' + self.rp.TARGET_CONTEXT_PREFIX + '旧目标')
-        self.rp.HandleTargetHistoryEvent('ZONE_CHANGED_NEW_AREA')
-        self.assertEqual(context.GetText(context), '手动情境：等队友')
-        self.lua.execute('''
-            function GetRealZoneText() return '西部荒野' end
-            function UnitExists(unit) return unit == 'target' end
-            function UnitIsPlayer() return false end
-            function UnitName() return selectedName end
-            selectedName = '迪菲亚矿工'
-        ''')
-        self.rp.HandleTargetHistoryEvent('PLAYER_LOGIN')
-        self.rp.HandleTargetHistoryEvent('PLAYER_TARGET_CHANGED')
-        globals.click(globals.findButton('读取背景'))
-        self.lua.globals().selectedName = '迪菲亚监工'
-        self.rp.HandleTargetHistoryEvent('PLAYER_TARGET_CHANGED')
-        globals.click(globals.findButton('准备复制'))
-        prepared = parse_request(request.GetText(request))
-        self.assertIn('迪菲亚监工；迪菲亚矿工', prepared.context)
-        self.assertNotIn('击杀', prepared.context)
-        self.rp.HandleTargetHistoryEvent('ZONE_CHANGED_NEW_AREA')
-        self.assertEqual(context.GetText(context), '')
-        self.assertEqual(request.GetText(request), '')
-        source.SetText(source, '缺1坦')
-        globals.click(globals.findButton('准备复制'))
-        result.SetText(result, 'Need 1 tank!')
-        source.SetText(source, '缺1奶')
-        self.assertEqual(request.GetText(request), '')
-        self.assertEqual(result.GetText(result), '')
-        globals.click(globals.findButton('放入聊天框（不发送）'))
-        self.assertIsNone(globals.openedChat)
-        globals.click(globals.findButton('准备复制'))
-        result.SetText(result, 'Need 1 healer!')
+        g.click(g.findButton('改写'))
+        self.assertTrue(popup.IsShown(popup))
+        self.assertEqual(parse_request(request.GetText(request)), DraftRequest('缺1奶', None, '地点：西部荒野'))
+        request.scripts.OnKeyUp(request, 'C')
+        self.assertTrue(popup.IsShown(popup))  # An ordinary C cannot claim the request was copied.
+        g.ctrl = True
+        request.scripts.OnKeyUp(request, 'C')
+        self.assertFalse(popup.IsShown(popup))
+        self.assertTrue(self.lua.eval('function(a,b) return a == b end')(g.focused, preview))
+        preview.SetText(preview, 'Need 1 healer!')  # Simulate the player's paste, not OS input.
+        preview.SetText(preview, 'Need 1 healer, please!')
         calls = []
-        globals.recordHandoff = lambda text, channel, expressive: calls.append((text, channel, expressive)) or True
-        self.lua.execute('local _, rp = ...; function rp.HandoffToChat(...) return recordHandoff(...) end', 'ForeverRP', self.rp)
-        globals.click(globals.findButton('放入聊天框（不发送）'))
-        self.assertEqual(calls, [('Need 1 healer!', 'SAY', True)])
-        self.assertIsNone(globals.focused)
+        g.recordHandoff = lambda text: calls.append(text) or True
+        self.lua.execute('local _, rp = ...; function rp.HandoffToCurrentChat(text) return recordHandoff(text) end', 'ForeverRP', self.rp)
+        g.click(g.findButton('放入聊天框（不发送）'))
+        self.assertEqual(calls, ['Need 1 healer, please!'])
+        self.assertIsNone(g.focused)
+        g.SlashCmdList.FOREVERRP('')
+        source.SetText(source, '缺1坦')
+        self.assertEqual(preview.GetText(preview), '')
+        self.assertEqual(request.GetText(request), '')
+        g.click(g.findButton('放入聊天框（不发送）'))
+        self.assertEqual(len(calls), 1)
+        g.click(g.findButton('改写'))
+        request.scripts.OnEscapePressed(request)
+        self.assertFalse(popup.IsShown(popup))
+        preview.SetText(preview, 'Need 1 tank!')
+        g.click(g.findButton('放入聊天框（不发送）'))
+        self.assertEqual(len(calls), 1)  # Cancelled preparation cannot hand off an old preview.
+        g.click(g.findButton('改写'))
+        self.rp.HandleTargetHistoryEvent('ZONE_CHANGED_NEW_AREA')
+        self.assertEqual(request.GetText(request), '')
+        self.assertEqual(preview.GetText(preview), '')
         source.scripts.OnCursorChanged(source, 0, -200, 1, 14)
         self.assertEqual(source.parent.scroll, 164)
         source.scripts.OnCursorChanged(source, 0, -10, 1, 14)
         self.assertEqual(source.parent.scroll, 10)
-        source.scripts.OnCursorChanged(source, 0, -1000, 1, 14)
-        self.assertEqual(source.parent.scroll, 300)
+        g.SlashCmdList.FOREVERRP('status')
+        self.assertTrue(any('0.7.0' in w.GetText(w) for w in widgets if w.kind == 'FontString'))
+
+    def test_v4_lua_request_has_no_mode_and_matches_python_transport(self):
+        context = '地点：死亡矿井\n队友：Player1 - 牧师'
+        wire = self.rp.DesktopRequest('缺1奶', context)
+        self.assertEqual(parse_request(wire), DraftRequest('缺1奶', None, context))
+        self.assertTrue(wire.startswith('WOWRP/4\nReal DonaldTrump\n'))
 
     def test_secret_guard_errors_skip_context_and_normal_budget_is_enforced(self):
         self.lua.execute('''
@@ -224,6 +216,9 @@ class AddonTests(unittest.TestCase):
         wire = self.rp.Request(source, True, context)
         self.assertLessEqual(len(wire.encode('utf-16-le')) + 2, 32768)
         self.assertEqual(parse_request(wire), DraftRequest(source, 'expressive', context))
+        desktop = self.rp.DesktopRequest(source, context)
+        self.assertLessEqual(len(desktop.encode('utf-16-le')) + 2, 32768)
+        self.assertEqual(parse_request(desktop), DraftRequest(source, None, context))
         self.assertIsInstance(self.rp.Request('bad\x01draft', True, ''), tuple)
 
 

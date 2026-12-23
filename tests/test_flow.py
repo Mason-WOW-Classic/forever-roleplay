@@ -1,11 +1,14 @@
 """UI coordinator tests using fakes: never touches the real desktop/clipboard."""
 import queue
+import tempfile
 import unittest
 from concurrent.futures import Future
+from pathlib import Path
+from unittest.mock import patch
 
 from companion.app import App
 from companion.clipboard import ClipboardBusy
-from companion.core import ClipboardFlow, Config, Rewrite, RewriteError, make_request
+from companion.core import ClipboardFlow, Config, Rewrite, RewriteError, make_request, make_desktop_request
 
 
 class Value:
@@ -59,6 +62,8 @@ class FlowTests(unittest.TestCase):
         app.result, app.status = Value(), Value()
         app.request, app.pasted, app.expressive = Value(), Value(), Value()
         app.context, app.source = Value(), Value()
+        app.include_game_context = Value()
+        app.include_game_context.set(True)
         self.app = app
 
     def copy_request(self, source="先杀奶"):
@@ -172,6 +177,67 @@ class FlowTests(unittest.TestCase):
         self.assertNotIn('context data', self.app.request.value)
         from companion.core import parse_request
         self.assertEqual(parse_request(self.app.request.value).context, '')
+
+    def test_v4_uses_windows_mode_and_merges_background_only_when_expressive(self):
+        self.app.expressive.set(True)
+        self.app.context.set('Windows补充')
+        self.app.clipboard.copy(make_desktop_request('缺1奶', '地点：西部荒野'))
+        self.app.poll()
+        args = self.app.pool.calls[-1][0]
+        self.assertEqual(args[3], 'expressive')
+        self.assertEqual(args[4], 'Windows补充\n地点：西部荒野')
+        self.app.expressive.set(False)
+        self.app.style_changed()
+        def forbidden(*args): raise AssertionError('Normal must not read desktop context')
+        self.app.context.get = forbidden
+        self.app.clipboard.copy(make_desktop_request('缺1奶', '地点：西部荒野'))
+        self.app.poll()
+        args = self.app.pool.calls[-1][0]
+        self.assertEqual((args[3], args[4]), ('normal', ''))
+
+    def test_v4_windows_mode_change_prevents_inflight_clipboard_write_and_ding(self):
+        self.app.clipboard.copy(make_desktop_request('先杀奶'))
+        self.app.poll()
+        future = self.app.pool.calls[-1][1]
+        original = self.app.clipboard.text
+        self.app.expressive.set(True)
+        self.app.style_changed()
+        future.set_result(Rewrite('normal', 'Healer FIRST!'))
+        self.app.poll()
+        self.assertEqual(self.app.clipboard.text, original)
+        self.assertEqual(self.app.root.bells, 0)
+
+    def test_v4_excessive_combined_context_fails_without_an_api_call(self):
+        self.app.expressive.set(True)
+        self.app.context.set('x'*3000)
+        self.app.clipboard.copy(make_desktop_request('hello', 'y'*2000))
+        self.app.poll()
+        self.assertEqual(self.app.pool.calls, [])
+        self.assertIn('4000', self.app.status.value)
+
+    def test_v4_clipboard_result_is_pure_editable_text_and_dings_once(self):
+        self.app.clipboard.copy(make_desktop_request('缺1奶'))
+        self.app.poll()
+        future = self.app.pool.calls[-1][1]
+        future.set_result(Rewrite('normal', 'Need 1 healer!'))
+        self.app.poll()
+        self.assertEqual(self.app.clipboard.text, 'Need 1 healer!')
+        self.assertEqual(self.app.root.bells, 1)
+        self.app.poll()
+        self.assertEqual(len(self.app.pool.calls), 1)
+
+    def test_context_policy_is_saved_without_resuming_a_paused_helper(self):
+        self.app.pause()
+        self.app.include_game_context.set(False)
+        with tempfile.TemporaryDirectory() as temporary:
+            with patch('companion.app.ROOT', Path(temporary)):
+                self.app.context_policy_changed()
+                import json
+                saved = json.loads((Path(temporary) / 'settings.json').read_text(encoding='utf-8'))
+        self.assertFalse(self.app.flow.enabled)
+        self.assertFalse(self.app.config.include_game_context)
+        self.assertFalse(saved['include_game_context'])
+        self.assertNotIn('key', saved)
 
 
 if __name__ == "__main__": unittest.main()

@@ -1,30 +1,32 @@
 # Architecture and review notes
 
-This document describes the shipped source, not a Blizzard endorsement or a claim about any account's historical behavior. The current implementation is v0.6.0, prepared for the released Forever 1.60.1 client (Interface 16001). File/source review and offline testing are complete; in-game acceptance remains a manual player check. See [release validation](LIVE-CLIENT-VALIDATION.md).
+This document describes the shipped source, not a Blizzard endorsement or a claim about any account's historical behavior. The current implementation is v0.7.0, prepared for Forever 1.60.1 (Interface 16001). The game window is a small draft/preview panel opened by `/rp`; all settings are in Windows. In-game acceptance remains a manual player check. See [current workflow and validation](COMPACT-WORKFLOW.md).
 
 ## Player-controlled flow
 
 ```mermaid
 flowchart LR
-    A[Player writes draft] --> B[Player prepares marked request]
+    A[Player opens macro and writes draft] --> B[Rewrite opens selected copy box]
     B --> C[Player presses Ctrl+C]
-    C --> D[Companion calls configured model]
-    D --> E[Validated text replaces unchanged clipboard]
-    E --> F[Player pastes and reviews]
+    C --> D[Windows mode and context snapshot then model call]
+    D --> E[Validated text replaces unchanged clipboard and bell sounds]
+    E --> F[Player pastes into editable preview]
     F --> G[Player sends in native chat]
 ```
 
 The addon has no HTTP client and does not read the system clipboard. It creates an editable marked request. The Windows companion watches clipboard sequence changes every 100 ms, reads bounded Unicode text, and checks the request marker. Unmarked copied text may be briefly read to inspect the marker, but is not sent to a model or saved by this project.
 
+WOWRP/4 carries source and optional game context, without a mode. The Windows checkbox chooses Normal or Expressive when the copy is observed. Supplemental Windows notes and optional game context are merged only in Expressive mode; an excessive combined context is rejected before calling a model. v2/v3 legacy envelopes retain their explicit mode. The addon cannot learn when a remote rewrite finishes, so the Windows bell and automatic clipboard update still require the player to press Ctrl+V for an in-game preview. The key-up handler only changes focus after the player's Ctrl+C; it does not copy, paste or simulate keys.
+
 The companion replaces the clipboard only after checking the sequence and exact original request while holding the clipboard lock. Copying something else, pausing, or changing configuration invalidates an older result. A failed, refused, oversized, or disallowed output is not automatically retried or sent.
 
-The addon can place reviewed text in the native chat edit box after the player clicks the explicit button. It checks combat state, channel membership, an existing native draft, the returned edit box, byte capacity and the exact final text/channel. It opens only the channel prefix first, then fills the message without the prefix using the returned edit box. It does not call send methods or press Enter. If the UI operation is unavailable or blocked, the player can paste manually. The addon cannot cancel an external HTTP request after a zone change or local edit; the player must prepare and copy a fresh request and inspect the pasted result.
+The addon can place reviewed text in the native chat edit box after the player clicks the explicit button. It reads the current supported native channel instead of offering game-side channel settings, then checks combat state, membership, an existing native draft, focus override, the returned edit box, byte capacity and final text/channel. It opens only the channel prefix first, then fills the message without the prefix. Whispers/custom/unreadable channels require manual native paste. It never calls send methods or presses Enter. The addon cannot cancel an external HTTP request after a zone change/local edit, or clear a game preview when Windows settings change; prepare/copy again and review the result.
 
 ## Scene context
 
 The addon passively records up to ten distinct, readable non-player target names from explicit target changes. Retargeting a name moves it to the front. Main-zone/world transitions clear the list. No GUID, combat log, damage, kill attribution, automatic targeting, or player identity inference is used by this collector.
 
-Location and party name/class snapshots are collected when the player clicks Read Background. Restricted or unreadable values are skipped. The local target list is maintained even while normal mode is selected, but context is included in a model request only in manually selected expressive mode. Normal requests remove context at both preparation and API layers.
+Location and party name/class snapshots are collected when the player clicks Rewrite. Restricted or unreadable values are skipped. The copied v4 packet can carry game context regardless of the Windows mode, because the addon has no inbound settings channel. Windows Normal mode discards all context before submitting to the provider. Windows Expressive mode can exclude the game snapshot using its attachment checkbox. Disabling attachment changes provider submission, not the already copied clipboard contents. Target history and supplemental notes remain session-only.
 
 NPC names are scene hints, not evidence of hostility, kills, skill, party membership, or the player's current target. The model is instructed to preserve the source message's requirements, uncertainty and intent. Topic boundaries and output checks reduce mistakes; they do not replace the player's review.
 
@@ -45,8 +47,8 @@ NPC names are scene hints, not evidence of hostility, kills, skill, party member
 | addon/ForeverRP/Context.lua | Explicit location and party snapshots |
 | addon/ForeverRP/Core.lua | Request encoding and pasted-result validation |
 | addon/ForeverRP/Chat.lua | Explicit out-of-combat chat handoff, channel and text verification; no send calls |
-| addon/ForeverRP/UI.lua | Manual prepare/copy/paste flow, stale-preview checks, chat edit-box fill only |
-| companion/core.py | Prompt, request parsing, HTTP calls and output checks |
+| addon/ForeverRP/UI.lua | Minimal macro-opened panel, temporary copy box, editable pasted preview, stale guards; no settings |
+| companion/core.py | v4 parsing and Windows mode/context resolution, prompt, HTTP calls and output checks |
 | companion/clipboard.py | Windows clipboard allocation, locking and final compare/replace |
 | companion/app.py | Clipboard polling, worker completion, explicit settings and mode controls |
 | tests/ | Local HTTP fakes, coordinator checks, optional Lua 5.1 simulations |
@@ -56,6 +58,6 @@ The ctypes allocations, locks and memmove in clipboard.py operate on the compani
 
 ## Evidence and limits
 
-The v0.6 local suite has 94 checks, including 36 Lua simulations when the optional developer-only Lupa runtime is installed. Historical live-model reports document their exact prompt hashes and test inputs; they do not certify subsequent prompts or game-client operation. The CI workflow runs local tests and packaging without API keys or paid model calls. The v0.6 validation record includes two synthetic live-model checks; their timing is not an end-to-end game measurement.
+The v0.7 suite has 106 checks, including 39 Lua simulations with the optional developer-only Lupa runtime. A hidden Windows UI construction check uses offline settings and a fake clipboard. Two fixed synthetic drafts also passed the Lua-v4-to-Windows-to-provider path. These are not live game tests. Historical model reports retain their dates/prompt hashes and do not certify game operation. CI runs local tests and packaging without API keys or paid calls.
 
 The source manifest and package checks allow a reviewer to relate source files to the published source bundles. A Git tag identifies a revision; hashes identify particular file bytes. Neither proves which software someone actually ran, guarantees account safety, or resolves naming/chat-content policy questions. Blizzard retains its own policy and enforcement decisions.

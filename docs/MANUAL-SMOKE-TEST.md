@@ -1,26 +1,28 @@
-# Manual Forever smoke test
+# Manual smoke test — v0.7.0
 
-These steps are performed by the player. The project supplies no game-input automation. No message needs to be sent to another player to complete the basic test.
+All game actions below are performed by the player. No public chat message needs to be sent to complete the test. Update the addon and companion together, close any old companion instance, then start only one copy of Start.cmd. Restart the game yourself to load the updated files.
 
-## Basic flow (about two minutes)
+## Basic flow
 
-1. Install/update the addon and companion together. Fully exit and restart the game yourself so the new TOC/source files are discovered. In the AddOns list, enable ForeverRP. Run `/rp status` and confirm version **0.6.0**, the actual client build, Interface **16001**, and a readable target-tracker status. If a Lua error appears, stop and record its text; do not dismiss a protection error as a pass.
-2. Start the companion with Start.cmd. Use offline simulation first to test copying without an API call, or choose Sol Ultrafast after configuring your own working key. Every new session defaults to Normal mode.
-3. Run `/rp`. Enter `Wait for the healer's mana; do not pull yet.` Leave Expressive unchecked, click Prepare Copy (准备复制), and press Ctrl+C in the selected request box. Do not paste the WOWRP/3 request into native chat.
-4. After the companion reports completion, click the addon's result box and press Ctrl+V. Review the result. Offline results are explicitly marked as demonstrations and do not evaluate the persona. In live mode the instruction and negation must remain intact.
-5. Outside combat, select Say and click Put in Chat Box (放入聊天框（不发送）). Confirm the complete reviewed text and the Say channel in native chat. **Press Escape to cancel the unsent draft.** If the client restricts handoff, manually choose the native channel and paste instead; record that handoff needs investigation.
-6. Enable Expressive mode and enter `This auction-house potion is far too expensive.` Optionally click Read Background (读取背景), then prepare and copy again. Live output may include one fitting price/infrastructure joke, but must not invent an actual price rise, a fee, player expertise or a leadership promise. Inspect and cancel the native draft again.
+1. In Windows, click Sol Ultrafast for live mode, or keep offline simulation for the first clipboard check. Leave the shared Expressive checkbox at the top **unchecked**. The game has no mode/settings controls.
+2. Create an ordinary WoW macro containing only `/rp`, place it on an action bar, and click it. The small panel should contain Original, Rewrite, Preview and a chat-handoff button. Repeated clicks should focus/open it rather than toggle it closed. `/rp status` should show **0.7.0 / Interface 16001**.
+3. Enter `Wait for the healer's mana; do not pull yet.` Click Rewrite (改写). In the temporary selected request box, press **Ctrl+C**. It should close and focus Preview; if it does not, click Preview manually.
+4. Wait for the Windows completion bell/status. Press **Ctrl+V** in Preview (预览). If sound is muted, check the Windows status yourself. If the pasted text is still a WOWRP request, do not hand it off; check the helper and replace the preview after processing completes.
+5. Confirm the Normal result preserves waiting and negation without a political joke. Edit the preview slightly yourself to verify it is editable. Outside combat, click Put in Chat Box — Do Not Send. Confirm the selected native channel and edited text, then **press Escape to cancel**.
+6. In Windows, enable Expressive mode. Optionally supply a short note in Expressive Context and choose whether to attach game context. Return to the game, click the macro and enter `This auction-house potion is far too expensive.` Click Rewrite, Ctrl+C, wait for the bell, then Ctrl+V into Preview. Check that a joke, if present, fits the draft and does not invent actual price movements or player abilities. Inspect native handoff and cancel with Escape again.
 
-## Additional checks during normal play
+The clipboard completion and Windows recent-result display are automatic; the in-game preview requires the player's paste. The macro never sends chat. Normally the helper can remain minimized while you play; changing its settings requires opening it yourself.
 
-- Editing the source, switching mode or editing Expressive context clears the prepared request and old pasted result. Prepare and copy again. An external result already in the clipboard cannot be authenticated against a draft; inspect it yourself.
-- Long source/context/request fields scroll with the mouse wheel, scroll thumb and cursor movement. Test your actual Chinese IME, Ctrl+A/C/V, and the intended window/font scale. Esc clears edit-box focus; hiding the panel clears focus. Enter in these boxes never sends chat.
-- Manually select friendly NPCs or creatures as you normally play. The list should hold at most ten distinct non-player names, newest first. Retargeting a name moves it to the front. Selecting a player adds nothing. A main-zone/world transition clears the list; moving between rooms in one zone preserves it. Normal requests contain no context. No killing or automated targeting is needed.
-- With no party, raid or guild, handoff to the corresponding unavailable channel must fail instead of silently selecting Say. With an existing native chat draft, handoff must preserve it.
-- When naturally in combat, handoff must decline. You may manually use native chat and paste. Do not add combat workarounds or automatic retries to test this.
-- Copy unrelated text while a rewrite is pending: the pending result must not overwrite it. Pause while pending: it must not be written back. HTTP errors and invalid output must preserve the copied request.
-- Check normal (140 UTF-8 bytes) and Expressive (255 bytes) budgets, multi-byte text and channel selection. No truncation or automatic message splitting is allowed.
+## Additional checks
+
+- Close the temporary copy box before copying: the cancelled preparation must not hand off an old result. Editing the source or changing main zones must clear request/preview. Long fields should scroll with the wheel, thumb and cursor. Verify your Chinese IME and Ctrl+A/C/V.
+- Changing Windows mode or Expressive notes while a call is pending must invalidate that pending result. Copy a new request. A preview already pasted into the game cannot be cleared remotely; inspect it yourself.
+- Windows Normal mode must exclude both Windows notes and the game snapshot from the model call. The copied packet can still contain scene data because the game cannot see the Windows checkbox. Expressive mode sends only the game context selected for attachment, plus the Windows notes. Over 4,000 combined UTF-8 bytes must fail before an API call.
+- Manually select NPCs/creatures during normal play. At most ten distinct non-player names should be retained, newest first. Selecting a player adds nothing. Main-zone/world changes clear the list; room changes preserve it. No killing or automatic targeting is needed.
+- Handoff must preserve the current supported native channel. Existing native drafts, focus overrides, unavailable group/guild channels and combat/unknown state must be refused. Whispers/custom channels require manual native paste; no automatic fallback to Say.
+- Copy unrelated content or pause during a rewrite: the result must not overwrite the new clipboard. A successful current completion should ring once. The bell respects system volume/mute.
+- Normal model output is limited to 140 UTF-8 bytes, Expressive to 255. Manual game-preview edits use the final 255-byte chat budget. No automatic truncation/splitting or sending is allowed.
 
 ## Report a failure
 
-Useful details are the addon version, `/rp status` client build/interface, which numbered step failed, and the Lua error text or visible status message. Remove player names or private drafts before sharing them. Never share key.txt or API keys. A 401/expired-key error comes from the model service: replace the local key and restart the companion or reapply its settings.
+Report the version/build from `/rp status`, the numbered step and the Lua error or visible status text. Remove private drafts/player names. Never share key.txt or API keys. For a 401/expired-key error, replace the local key and restart the companion or reapply settings. If the new macro window never reaches the helper, confirm the old companion was closed and the updated version is running.

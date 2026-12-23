@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 PREFIX = "WOWRP/3\nReal DonaldTrump\n"
+DESKTOP_PREFIX = "WOWRP/4\nReal DonaldTrump\n"
 V2_PREFIX = "WOWRP/2\nReal DonaldTrump\n"
 MAX_SOURCE_BYTES = 2000
 MAX_CONTEXT_BYTES = 4000
@@ -88,7 +89,7 @@ def validate_mode(mode: str) -> str:
 @dataclass(frozen=True)
 class DraftRequest:
     text: str
-    mode: str = "normal"
+    mode: str | None = "normal"  # v4 delegates mode selection to the Windows UI.
     context: str = ""
 
 
@@ -110,8 +111,40 @@ def make_request(text: str, mode: str = "normal", context: str = "") -> str:
     return PREFIX + json.dumps(data, ensure_ascii=False, separators=(",", ":"))
 
 
+def make_desktop_request(text: str, context: str = "") -> str:
+    data = {"source": validate_source(text), "context": validate_context(context)}
+    return DESKTOP_PREFIX + json.dumps(data, ensure_ascii=False, separators=(",", ":"))
+
+
+def resolve_request(draft: DraftRequest, expressive: bool, desktop_context: str = "",
+                    include_game_context: bool = True) -> DraftRequest:
+    """Snapshot Windows settings for v4; legacy envelopes retain explicit mode."""
+    if draft.mode is not None:
+        return draft
+    mode = "expressive" if expressive else "normal"
+    if not expressive:
+        return DraftRequest(draft.text, mode, "")
+    pieces = [validate_context(desktop_context)]
+    if include_game_context:
+        pieces.append(validate_context(draft.context))
+    context = "\n".join(piece for piece in pieces if piece)
+    if utf8_size(context) > MAX_CONTEXT_BYTES:
+        raise RewriteError("补充背景与游戏背景合计超过 4000 字节，请缩短补充背景或关闭附带游戏背景。")
+    return DraftRequest(draft.text, mode, validate_context(context))
+
+
 def parse_request(text: str) -> DraftRequest | None:
     text = normalize_newlines(text)
+    if text.startswith(DESKTOP_PREFIX):
+        if utf8_size(text) > 40000:
+            raise RewriteError("请求过长，请重新准备。")
+        try:
+            data = json.loads(text[len(DESKTOP_PREFIX):])
+        except (ValueError, RecursionError):
+            raise RewriteError("请求格式无效，请重新点击改写并复制。") from None
+        if not isinstance(data, dict) or set(data) != {"source", "context"}:
+            raise RewriteError("Windows 模式请求必须包含 source/context，不能包含游戏内模式设置。")
+        return DraftRequest(validate_source(data["source"]), None, validate_context(data["context"]))
     if text.startswith(PREFIX):
         if utf8_size(text) > 40000:
             raise RewriteError("请求过长，请重新准备。")
@@ -144,8 +177,11 @@ class Config:
     timeout_seconds: int = 20
     demo: bool = True
     service_tier: str = "default"
+    include_game_context: bool = True
 
     def validate(self) -> None:
+        if not isinstance(self.include_game_context, bool):
+            raise RewriteError("附带游戏背景设置必须为布尔值。")
         if self.output_language not in ("English", "跟随原文"):
             raise RewriteError("输出语言必须是 English 或 跟随原文。")
         if not 1 <= self.timeout_seconds <= 120:

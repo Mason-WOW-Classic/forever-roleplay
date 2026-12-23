@@ -1,0 +1,30 @@
+{
+  "started_utc": "2026-12-23T06:10:25.126843+00:00",
+  "prompt_sha256": "4d4bcff424f611143a691a89c8e37162c74807fd07570f9cdf969e37c8bc3177",
+  "transport": "Lua WOWRP/4 -> Windows mode/context snapshot -> existing provider",
+  "note": "Two fixed synthetic drafts only. No real game, player data, clipboard access or game input.",
+  "results": [
+    {
+      "windows_mode": "normal",
+      "source": "等奶回蓝，先别开怪",
+      "context_forwarded": "",
+      "ok": true,
+      "text": "Wait for the healer to get mana back, folks. Do NOT pull yet.",
+      "model": "gpt-6.1-sol",
+      "service_tier": "ultrafast",
+      "bytes": 61,
+      "seconds": 4.019
+    },
+    {
+      "windows_mode": "expressive",
+      "source": "拍卖行这瓶药也太贵了",
+      "context_forwarded": "可用梗：Trump币或Trump大厦，不能编造涨价\n地点：暴风城拍卖行",
+      "ok": true,
+      "text": "This AH potion costs a FORTUNE, folks. Tremendous price tag—is the bottle plated in Trump Tower gold?",
+      "model": "gpt-6.1-sol",
+      "service_tier": "ultrafast",
+      "bytes": 103,
+      "seconds": 3.66
+    }
+  ]
+}

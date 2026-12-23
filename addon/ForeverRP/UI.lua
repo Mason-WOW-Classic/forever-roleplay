@@ -1,6 +1,6 @@
 local _, RP = ...
 local frame = CreateFrame("Frame", "ForeverRPFrame", UIParent, "BasicFrameTemplateWithInset")
-frame:SetSize(620, 665)
+frame:SetSize(560, 465)
 frame:SetPoint("CENTER")
 frame:SetMovable(true)
 frame:EnableMouse(true)
@@ -16,23 +16,23 @@ table.insert(UISpecialFrames, "ForeverRPFrame")
 local function label(text, y)
     local fs = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     fs:SetPoint("TOPLEFT", 20, y)
-    fs:SetWidth(580)
+    fs:SetWidth(520)
     fs:SetJustifyH("LEFT")
     fs:SetText(text)
     return fs
 end
 
-local function edit(y, height)
-    local background = CreateFrame("Frame", nil, frame, "BackdropTemplate")
+local function edit(y, height, parent)
+    local background = CreateFrame("Frame", nil, parent or frame, "BackdropTemplate")
     background:SetPoint("TOPLEFT", 20, y)
-    background:SetSize(580, height)
+    background:SetSize(520, height)
     background:SetBackdrop({bgFile = "Interface\\Buttons\\WHITE8X8"})
     background:SetBackdropColor(0, 0, 0, 0.45)
     local scroll = CreateFrame("ScrollFrame", nil, background)
     scroll:SetPoint("TOPLEFT", 5, -3)
     scroll:SetPoint("BOTTOMRIGHT", -25, 3)
     local box = CreateFrame("EditBox", nil, scroll)
-    box:SetSize(540, height - 6)
+    box:SetSize(480, height - 6)
     box:SetMultiLine(true)
     box:SetAutoFocus(false)
     box:SetFontObject(ChatFontNormal)
@@ -93,142 +93,117 @@ local function button(text, x, y, width, callback)
     return b
 end
 
-label("1. 输入原句（不发送）", -42)
-local source = edit(-66, 58)
-label("背景（仅发挥发送；准备时更新最近目标，可补充地点 / 队友）", -174)
-local context = edit(-198, 80)
-label("2. 准备后按 Ctrl+C；后台只处理带标记的请求", -302)
-local request = edit(-326, 80)
-label("3. 听到助手提示后，在下面 Ctrl+V；检查内容", -426)
-local result = edit(-450, 64)
-local status = label("背景按点击时读取；正常模式不附带。", -596)
+label("原文", -42)
+local source = edit(-66, 90)
+label("预览（听到叮声后 Ctrl+V，可编辑）", -212)
+local preview = edit(-236, 100)
+local status = label("模式、模型和背景补充均在 Windows 助手中设置。", -415)
 status:SetTextColor(0.45, 0.85, 1)
 
+local copyFrame = CreateFrame("Frame", "ForeverRPCopyFrame", frame, "BasicFrameTemplateWithInset")
+copyFrame:SetSize(560, 180)
+copyFrame:SetPoint("CENTER", frame, "CENTER")
+copyFrame:SetFrameStrata("FULLSCREEN_DIALOG")
+copyFrame:EnableMouse(true)
+copyFrame.TitleText:SetText("按 Ctrl+C 开始改写")
+copyFrame:Hide()
+local copyHint = copyFrame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+copyHint:SetPoint("TOPLEFT", 20, -36)
+copyHint:SetText("请求已全选。Ctrl+C 后等叮声，再在预览框 Ctrl+V。")
+local request = edit(-60, 80, copyFrame)
 local preparedSource
-local preparedMode
-local preparedContext
-local capturedContext
+local copied = false
+
 local function invalidate()
-    preparedSource, preparedMode, preparedContext = nil, nil, nil
+    preparedSource = nil
+    copyFrame:Hide()
     request:SetText("")
-    result:SetText("")
+    preview:SetText("")
 end
-source:SetScript("OnTextChanged", invalidate)
-frame:SetScript("OnHide", function()
-    source:ClearFocus(); context:ClearFocus(); request:ClearFocus(); result:ClearFocus()
-end)
-local expressive = CreateFrame("CheckButton", nil, frame, "UICheckButtonTemplate")
-expressive:SetPoint("TOPLEFT", 165, -132)
-expressive:SetChecked(false)
-local modeLabel = expressive:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-modeLabel:SetPoint("LEFT", expressive, "RIGHT", 3, 0)
-modeLabel:SetText("发挥模式（可加梗）")
-expressive:SetScript("OnClick", function()
+source:SetScript("OnTextChanged", function()
     invalidate()
-    status:SetText("模式已切换，请重新准备并 Ctrl+C；不要粘贴旧结果。")
+    status:SetText("输入完成后点改写；Windows 助手决定正常 / 发挥模式。")
 end)
-button("准备复制", 20, -132, 130, function()
-    if expressive:GetChecked() then
-        RP.RefreshTargetZone(false)
-        local previous = context:GetText()
-        local merged = RP.MergeRecentTargetContext(previous)
-        if previous == capturedContext then capturedContext = merged end
-        context:SetText(merged)
+copyFrame:SetScript("OnHide", function()
+    request:ClearFocus()
+    if not copied then
+        preparedSource = nil
+        status:SetText("复制已取消。请重新点击改写。")
     end
-    local wire, err = RP.Request(source:GetText(), expressive:GetChecked(), context:GetText())
-    if not wire then status:SetText(err); return end
-    preparedSource = RP.Trim(source:GetText())
-    preparedMode = expressive:GetChecked() and true or false
-    preparedContext = preparedMode and RP.Trim(context:GetText()) or ""
-    result:SetText("")
-    request:SetText(wire)
-    source:ClearFocus()
-    result:ClearFocus()
-    context:ClearFocus()
-    request:SetFocus()
-    request:HighlightText()
-    local notice = preparedMode and (" " .. RP.TargetTrackingStatus()) or ""
-    status:SetText((preparedMode and "发挥" or "正常") .. "请求已选中。请 Ctrl+C；不要把带 WOWRP/3 的请求发到频道。" .. notice)
 end)
-button("读取背景", 435, -132, 165, function()
-    if not expressive:GetChecked() then
-        status:SetText("请先勾选发挥；正常模式不读取或发送背景。")
-        return
+request:SetScript("OnEscapePressed", function() copyFrame:Hide() end)
+request:SetScript("OnKeyUp", function(_, key)
+    if (key == "C" or key == "c") and RP.PublicValue(IsControlKeyDown) == true then
+        copied = true
+        copyFrame:Hide()
+        preview:SetFocus()
+        preview:HighlightText()
+        status:SetText("等待 Windows 助手的叮声；完成后按 Ctrl+V 预览。")
     end
-    local snapshot, err = RP.CaptureContext()
-    if not snapshot then status:SetText(err); return end
-    preparedSource = nil
-    request:SetText("")
-    result:SetText("")
-    context:SetText(snapshot)
-    capturedContext = snapshot
-    status:SetText("已填入可读的背景。" .. RP.TargetTrackingStatus())
 end)
-RP.OnTargetHistoryReset = function()
-    preparedSource = nil
-    request:SetText("")
-    result:SetText("")
-    local current = context:GetText()
-    context:SetText(current == capturedContext and "" or RP.RemoveTargetContext(current))
-    capturedContext = nil
-    status:SetText("主区域已切换，最近目标已清空。请重新读取背景、准备并 Ctrl+C。")
-end
-RP.StartTargetTracking()
-context:SetScript("OnTextChanged", function()
-    if preparedMode then
-        invalidate()
-    end
+preview:SetScript("OnTextChanged", function()
+    local value = preview:GetText()
+    if value == "" then return end
+    local text, err = RP.CheckResult(value)
+    status:SetText(text and ("预览 " .. #text .. "/255 字节，可编辑；核对后放入聊天框。") or err)
 end)
 
--- Channel is explicit. No inference from current group/last whisper target.
-local channels = { {"说", "SAY"}, {"队伍", "PARTY"}, {"团队", "RAID"},
-                   {"公会", "GUILD"}, {"战场/副本", "INSTANCE_CHAT"} }
-local channelIndex = 1
-local channelButton
-channelButton = button("频道：说", 20, -532, 140, function()
-    channelIndex = channelIndex % #channels + 1
-    channelButton:SetText("频道：" .. channels[channelIndex][1])
-end)
-button("放入聊天框（不发送）", 175, -532, 220, function()
-    if not preparedSource or RP.Trim(source:GetText()) ~= preparedSource
-        or preparedMode ~= (expressive:GetChecked() and true or false)
-        or (preparedMode and RP.Trim(context:GetText()) ~= preparedContext) then
-        status:SetText("原句、模式或背景已变化，请重新准备、复制并等待新结果。")
-        return
-    end
-    local text, err = RP.CheckResult(result:GetText(), preparedMode)
-    if not text then status:SetText(err); return end
+button("改写", 20, -166, 110, function()
+    RP.RefreshTargetZone(false)
+    local context = RP.CaptureContext() or ""
+    local wire, err = RP.DesktopRequest(source:GetText(), context)
+    if not wire then status:SetText(err); return end
+    preparedSource = RP.Trim(source:GetText())
+    preview:SetText("")
+    copied = false
+    request:SetText(wire)
     source:ClearFocus()
-    request:ClearFocus()
-    result:ClearFocus()
-    context:ClearFocus()
-    if type(RP.HandoffToChat) ~= "function" then
-        status:SetText("插件文件尚未全部加载，请手动重启游戏；也可在原生聊天框手动粘贴。")
+    preview:ClearFocus()
+    copyFrame:Show()
+    request:SetFocus()
+    request:HighlightText()
+    status:SetText("请 Ctrl+C；模型完成后会自动更新剪贴板并发出叮声。")
+end)
+button("放入聊天框（不发送）", 20, -350, 225, function()
+    if not preparedSource or RP.Trim(source:GetText()) ~= preparedSource then
+        status:SetText("请先改写、复制请求并粘贴对应的结果。")
         return
     end
-    local ok, problem = RP.HandoffToChat(text, channels[channelIndex][2], preparedMode)
-    if ok then
-        frame:Hide()
-    else
-        status:SetText(problem)
+    local text, err = RP.CheckResult(preview:GetText())
+    if not text then status:SetText(err); return end
+    if type(RP.HandoffToCurrentChat) ~= "function" then
+        status:SetText("请手动重启游戏以加载全部插件文件，也可在原生聊天框手动粘贴。")
+        return
     end
+    local ok, problem = RP.HandoffToCurrentChat(text)
+    if ok then frame:Hide() else status:SetText(problem) end
 end)
-label("频道按钮可切换。原生聊天框里核对内容和频道，再按回车发送。", -572)
+label("保留当前原生频道；请核对频道和文字，再自己按回车发送。", -382)
+
+RP.OnTargetHistoryReset = function()
+    invalidate()
+    status:SetText("已换主区域，请重新改写并复制；不要粘贴旧结果。")
+end
+RP.StartTargetTracking()
+frame:SetScript("OnHide", function()
+    copyFrame:Hide()
+    source:ClearFocus()
+    preview:ClearFocus()
+    request:ClearFocus()
+end)
 
 SLASH_FOREVERRP1 = "/rp"
 SLASH_FOREVERRP2 = "/foreverrp"
 SlashCmdList.FOREVERRP = function(command)
-    if command and RP.Trim(command):lower() == "status" then
+    command = RP.Trim(command or ""):lower()
+    if command == "close" then frame:Hide(); return end
+    frame:Show()
+    if command == "status" then
         local version, build, _, interface = GetBuildInfo()
-        frame:Show()
         status:SetText("ForeverRP " .. RP.version .. " | WoW " .. version .. " (" .. build
-            .. ") | Interface " .. interface .. " | " .. RP.TargetTrackingStatus())
-        return
-    end
-    if frame:IsShown() then
-        frame:Hide()
+            .. ") | Interface " .. interface .. " | 模式在 Windows 设置")
     else
-        frame:Show()
         source:SetFocus()
     end
 end
+-- No send calls, networking, external clipboard reads or simulated keys.

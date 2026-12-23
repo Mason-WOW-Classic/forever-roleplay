@@ -5,5 +5,6 @@
   "api_key_env": "WOW_RP_API_KEY",
   "timeout_seconds": 20,
   "demo": true,
-  "service_tier": "ultrafast"
+  "service_tier": "ultrafast",
+  "include_game_context": true
 }

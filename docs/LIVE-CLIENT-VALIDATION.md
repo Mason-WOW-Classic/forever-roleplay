@@ -1,5 +1,7 @@
 # v0.6.0 validation record
 
+Historical record. The current UI/protocol changed in v0.7; see [compact workflow](COMPACT-WORKFLOW.md) for current behavior and validation.
+
 Reviewed on December 21, 2026 (Asia/Singapore). This release prepares the addon for the released Forever client; it does not claim completed in-game acceptance or Blizzard approval.
 
 ## Client and API baseline
