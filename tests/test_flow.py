@@ -226,6 +226,15 @@ class FlowTests(unittest.TestCase):
         self.app.poll()
         self.assertEqual(len(self.app.pool.calls), 1)
 
+    def test_reply_metadata_is_not_pasted_into_the_game(self):
+        self.app.clipboard.copy(make_desktop_request('别人说谢谢，怎么回'))
+        self.app.poll()
+        self.app.pool.calls[-1][1].set_result(Rewrite('normal', "You're welcome, folks!", task='reply'))
+        self.app.poll()
+        self.assertEqual(self.app.clipboard.text, "You're welcome, folks!")
+        self.assertIn('拟回复', self.app.status.value)
+        self.assertEqual(self.app.root.bells, 1)
+
     def test_context_policy_is_saved_without_resuming_a_paused_helper(self):
         self.app.pause()
         self.app.include_game_context.set(False)

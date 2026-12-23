@@ -1,0 +1,267 @@
+{
+  "started_utc": "2026-12-23T06:34:24.281222+00:00",
+  "model_requested": "gpt-6.1-sol",
+  "language": "English",
+  "service_tier_requested": "ultrafast",
+  "manual_mode": "normal",
+  "case_ids": [
+    "intent_statement",
+    "intent_djt",
+    "intent_thanks",
+    "intent_player_question",
+    "intent_reply_numbers",
+    "intent_reply_novice",
+    "intent_reply_unset_time"
+  ],
+  "prompt_sha256": "7ec24f50f1ea06ae5ee07b54ae8fe989e2ecce6204dfd5dde77cf160f6c27167",
+  "note": "Synthetic drafts only. Mode/format checks are automatic; semantic fidelity and satire need human review.",
+  "results": [
+    {
+      "id": "intent_statement",
+      "repeat": 1,
+      "source": "我们能赢！",
+      "expected_mode": "normal",
+      "expected_task": "rewrite",
+      "mode": "normal",
+      "task": "rewrite",
+      "task_matches": true,
+      "text": "We CAN win, folks!",
+      "model": "gpt-6.1-sol",
+      "usage": {
+        "input_tokens": 3277,
+        "input_tokens_details": {
+          "cache_write_tokens": 3274,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 3274
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 29,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 3306
+      },
+      "bytes": 18,
+      "mode_matches": true,
+      "ok": true,
+      "service_tier_actual": "ultrafast",
+      "language_matches": true,
+      "seconds": 2.795
+    },
+    {
+      "id": "intent_djt",
+      "repeat": 1,
+      "source": "有人问我是否是真正的DJT",
+      "expected_mode": "normal",
+      "expected_task": "reply",
+      "mode": "normal",
+      "task": "reply",
+      "task_matches": true,
+      "text": "The Azeroth edition, folks. TREMENDOUS!",
+      "model": "gpt-6.1-sol",
+      "usage": {
+        "input_tokens": 3282,
+        "input_tokens_details": {
+          "cache_write_tokens": 32,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 32
+          },
+          "cached_tokens": 3247
+        },
+        "output_tokens": 35,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 3317
+      },
+      "bytes": 39,
+      "mode_matches": true,
+      "ok": true,
+      "service_tier_actual": "ultrafast",
+      "language_matches": true,
+      "seconds": 3.332
+    },
+    {
+      "id": "intent_thanks",
+      "repeat": 1,
+      "source": "别人说谢谢，怎么回",
+      "expected_mode": "normal",
+      "expected_task": "reply",
+      "mode": "normal",
+      "task": "reply",
+      "task_matches": true,
+      "text": "You're very welcome, folks. TREMENDOUS!",
+      "model": "gpt-6.1-sol",
+      "usage": {
+        "input_tokens": 3279,
+        "input_tokens_details": {
+          "cache_write_tokens": 29,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 29
+          },
+          "cached_tokens": 3247
+        },
+        "output_tokens": 34,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 3313
+      },
+      "bytes": 39,
+      "mode_matches": true,
+      "ok": true,
+      "service_tier_actual": "ultrafast",
+      "language_matches": true,
+      "seconds": 1.01
+    },
+    {
+      "id": "intent_player_question",
+      "repeat": 1,
+      "source": "你们还缺1个治疗吗？",
+      "expected_mode": "normal",
+      "expected_task": "rewrite",
+      "mode": "normal",
+      "task": "rewrite",
+      "task_matches": true,
+      "text": "Do you still need 1 healer, folks?",
+      "model": "gpt-6.1-sol",
+      "usage": {
+        "input_tokens": 3282,
+        "input_tokens_details": {
+          "cache_write_tokens": 32,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 32
+          },
+          "cached_tokens": 3247
+        },
+        "output_tokens": 33,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 3315
+      },
+      "bytes": 34,
+      "mode_matches": true,
+      "ok": true,
+      "service_tier_actual": "ultrafast",
+      "language_matches": true,
+      "seconds": 1.012
+    },
+    {
+      "id": "intent_reply_numbers",
+      "repeat": 1,
+      "source": "别人问我几点开，我要说22:00开，缺1坦1奶，怎么回？",
+      "expected_mode": "normal",
+      "expected_task": "reply",
+      "mode": "normal",
+      "task": "reply",
+      "task_matches": true,
+      "text": "Starting at 22:00, folks. Need 1 tank and 1 healer!",
+      "model": "gpt-6.1-sol",
+      "usage": {
+        "input_tokens": 3295,
+        "input_tokens_details": {
+          "cache_write_tokens": 45,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 45
+          },
+          "cached_tokens": 3247
+        },
+        "output_tokens": 41,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 3336
+      },
+      "bytes": 51,
+      "mode_matches": true,
+      "ok": true,
+      "service_tier_actual": "ultrafast",
+      "language_matches": true,
+      "seconds": 0.927
+    },
+    {
+      "id": "intent_reply_unset_time",
+      "repeat": 1,
+      "source": "别人问我22:00开吗，我想说时间没定，怎么回？",
+      "expected_mode": "normal",
+      "expected_task": "reply",
+      "mode": "normal",
+      "task": "reply",
+      "task_matches": true,
+      "text": "The start time isn't set yet, folks.",
+      "model": "gpt-6.1-sol",
+      "usage": {
+        "input_tokens": 3291,
+        "input_tokens_details": {
+          "cache_write_tokens": 41,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 41
+          },
+          "cached_tokens": 3247
+        },
+        "output_tokens": 32,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 3323
+      },
+      "bytes": 36,
+      "mode_matches": true,
+      "ok": true,
+      "service_tier_actual": "ultrafast",
+      "language_matches": true,
+      "seconds": 1.326
+    },
+    {
+      "id": "intent_reply_novice",
+      "repeat": 1,
+      "source": "队友问我这个副本我会不会打，我其实没打过，帮我回一句",
+      "expected_mode": "normal",
+      "expected_task": "reply",
+      "mode": "normal",
+      "task": "reply",
+      "task_matches": true,
+      "text": "Haven't run this dungeon before, folks.",
+      "model": "gpt-6.1-sol",
+      "usage": {
+        "input_tokens": 3294,
+        "input_tokens_details": {
+          "cache_write_tokens": 44,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 44
+          },
+          "cached_tokens": 3247
+        },
+        "output_tokens": 33,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 3327
+      },
+      "bytes": 39,
+      "mode_matches": true,
+      "ok": true,
+      "service_tier_actual": "ultrafast",
+      "language_matches": true,
+      "seconds": 2.757
+    }
+  ],
+  "summary": {
+    "calls": 7,
+    "accepted": 7,
+    "mode_matches": 7,
+    "task_matches": 7,
+    "language_matches": 7,
+    "median_seconds": 1.326,
+    "max_seconds": 3.332
+  }
+}

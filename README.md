@@ -1,4 +1,4 @@
-# ForeverRP v0.7.0
+# ForeverRP v0.7.1
 
 ForeverRP is a WoW RP draft rewriter with a Windows clipboard companion and a satirical **Real DonaldTrump** persona. **The game window is minimal: draft, Rewrite, and an editable preview. All mode, model, language and background settings live in Windows.** A macro opens the window. After a rewrite completes, the companion automatically replaces the unchanged clipboard and rings the system notification bell. The player pastes, reviews and sends manually.
 
@@ -34,6 +34,21 @@ The GPT-6 path uses the Responses API, strict JSON Schema, `store=false`, low re
 
 Other compatible providers can be configured manually. Base URLs usually end in `/v1`; other providers must support non-streaming Chat Completions with `choices[0].message.content`. For example, a local Ollama endpoint can use `http://localhost:11434/v1`, an already installed model name, and the default tier. This tool does not install or start the model server. Remote endpoints must use HTTPS. Review manually entered session keys and environment variables when changing providers. Output language can be English or **Match Source (跟随原文)**. Non-secret configuration is saved to `settings.json`; the mode checkbox is not saved.
 
+## Direct drafts and reply requests
+
+The model now distinguishes a message you want to say from a request to compose an answer. You can use the same Original box for both; no extra checkbox is needed. This decision is independent of the manually selected Normal/Expressive style.
+
+| Input | Task / actual live output |
+|---|---|
+| 我们能赢！ | Rewrite / We CAN win, folks! |
+| 别人说谢谢，怎么回 | Reply, Normal / You're very welcome, folks. TREMENDOUS! |
+| 有人问我是否是真正的DJT | Reply, Expressive / The Azeroth edition, folks. TREMENDOUS branding, fewer gold-plated elevators! |
+| 你们还缺1个治疗吗？ | Rewrite / Do you still need 1 healer, folks? |
+
+A normal question addressed to other players remains a question. A reply request produces one ready-to-send answer, without translating the setup or adding advice about how to respond. Ambiguous inputs default to rewriting. Missing schedules, roles and experience must not be invented; supplied facts and the intended answer take priority over scene context. The Windows completion status indicates which task was chosen, while the clipboard contains only the chat text.
+
+The v0.7.1 evaluation used 12 synthetic live calls: all matched the expected task, manually selected mode and basic output checks. Median API duration was **1.29 seconds**, maximum **3.33 seconds**, excluding copy/paste. This small sample does not guarantee intent recognition or humor quality. See [reply-drafting rules, results and limits](docs/REPLY-DRAFTING.md).
+
 ## Expressive context
 
 All context controls are in the Windows **Expressive Context (发挥背景)** tab. Add optional scene notes there and choose whether to attach the game context. Supplemental notes stay in memory. The checkbox controlling attachment is saved as a non-secret setting; the Expressive checkbox always resets to Normal at startup.
@@ -66,11 +81,11 @@ Examples from the initial live manual-mode evaluation are below. The source desc
 
 Both modes return one physical line of text and never split it into multiple messages. Visual wrapping depends on chat-box width and font, so a two-line display limit cannot be guaranteed. The byte budgets still need verification in the released client.
 
-Local validation rejects a mismatched mode, excessive length, line breaks, empty results, commands, game escape markup, and obvious changes to explicit Arabic numerals. Invalid output is rejected rather than truncated. Full meaning, Chinese number words and translation accuracy still require player review.
+Local validation rejects a mismatched mode, invalid task, excessive length, line breaks, empty results, commands and game escape markup. For literal rewrites it also rejects changes to explicit Arabic numerals. Reply requests can quote a number the intended answer rejects, so that exact-number check does not apply to replies; required facts and numbers rely on the prompt and player review. Invalid output is rejected rather than truncated. Full meaning, Chinese number words and translation accuracy still require player review.
 
 ## Install and use the minimal game window
 
-Update the addon and companion together, then restart the companion and the game yourself. **v0.7 uses WOWRP/4 requests, whose mode is chosen in Windows. Older companions cannot process them.** The new companion still accepts v2/v3 legacy requests with their explicitly carried mode; v1 is rejected. For the shared Windows mode, use the updated addon.
+For an upgrade from v0.7.0 to v0.7.1, restart only the Windows companion to load the new prompt; the existing v0.7.0 addon remains compatible. For older versions, update the addon and companion together, then restart both yourself. **v0.7 uses WOWRP/4 requests, whose mode is chosen in Windows. Older companions cannot process them.** The new companion still accepts v2/v3 legacy requests with their explicitly carried mode; v1 is rejected. For the shared Windows mode, use the updated addon.
 
 Copy the entire `addon/ForeverRP` folder into the Forever client's `Interface/AddOns/` directory. Both `ForeverRP.toc` and `ForeverRP_Forever.toc` declare Interface `16001` and the same sources. Alternatively, use the file-only installer from the extracted source directory:
 
@@ -115,7 +130,7 @@ The companion checks the Windows clipboard sequence number every 100 ms and proc
 
 Timeouts, refusals, truncated responses and output-validation failures leave the clipboard unchanged, preserving the original request. Recent results stay in memory; if a Windows clipboard write fails, the recent-result box allows manual copying. After the window closes, an already issued HTTP request may still wait for its timeout, but cannot write back.
 
-Run `python -m unittest discover -s tests -v` to check the protocol, fake HTTP transport, mode propagation, concurrent-result invalidation, pausing, final compare-and-replace behavior, chat handoff and installation rollback. Local HTTP tests require connections to `127.0.0.1`. The full 106-test suite includes 39 Lua simulations, which need the optional developer-only Lupa runtime; see [verification instructions](docs/RELEASE-VERIFICATION.md).
+Run `python -m unittest discover -s tests -v` to check the protocol, fake HTTP transport, mode/task propagation, concurrent-result invalidation, pausing, final compare-and-replace behavior, chat handoff and installation rollback. Local HTTP tests require connections to `127.0.0.1`. The full 110-test suite includes 39 Lua simulations, which need the optional developer-only Lupa runtime; see [verification instructions](docs/RELEASE-VERIFICATION.md).
 
 Copy, model-call and paste behavior has been tested on the Windows desktop. See the [evaluation report](docs/SOL-MANUAL-EVALUATION.md) for manual-mode testing. Companion tests do not establish game-client compatibility: Forever loading, IME behavior, combat-time behavior, channel insertion and byte limits still need manual testing in the player's client. See the [acceptance checklist](docs/ACCEPTANCE.md).
 

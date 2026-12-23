@@ -276,8 +276,9 @@ class App:
                     continue
                 self.last_sequence = new_sequence
                 label = "正常" if result.mode == "normal" else "发挥"
+                action = "拟回复" if result.task == "reply" else "改写"
                 demo = "离线模拟 · " if result.demo else ""
-                self.status.set(f"完成 · {demo}{label} · {len(result.text.encode('utf-8'))} 字节。请 Ctrl+V 预览并自行发送。")
+                self.status.set(f"完成 · {demo}{label} · {action} · {len(result.text.encode('utf-8'))} 字节。请 Ctrl+V 预览并自行发送。")
                 self.root.bell()
             except (RewriteError, OSError) as exc:
                 self.status.set(str(exc))

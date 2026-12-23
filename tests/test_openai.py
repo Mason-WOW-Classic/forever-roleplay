@@ -49,6 +49,9 @@ class OpenAITests(unittest.TestCase):
         payload = json.loads(request.data)
         self.assertEqual(request.full_url, "https://api.openai.com/v1/chat/completions")
         self.assertEqual(payload["response_format"]["type"], "json_schema")
+        schema = payload['response_format']['json_schema']['schema']
+        self.assertIn('task', schema['required'])
+        self.assertEqual(schema['properties']['task']['enum'], ['rewrite', 'reply'])
         self.assertFalse(payload["store"])
         self.assertEqual(payload["reasoning_effort"], "none")
         self.assertEqual(result.usage["total_tokens"], 100)
@@ -77,12 +80,12 @@ class OpenAITests(unittest.TestCase):
             "output": [
                 {"type": "reasoning", "summary": []},
                 {"type": "message", "content": [{"type": "output_text", "text":
-                    '{"mode":"normal","text":"Healer FIRST!"}'}]},
+                    '{"mode":"normal","task":"reply","text":"You are welcome, folks!"}'}]},
             ],
         }).encode()
         build_opener.return_value.open.return_value = response
         config = Config(base_url=OPENAI_BASE_URL, model=FLAGSHIP_MODEL, demo=False, service_tier="ultrafast")
-        result = rewrite("先杀奶", config, "test-secret")
+        result = rewrite("别人说谢谢，怎么回", config, "test-secret")
         request = build_opener.return_value.open.call_args.args[0]
         payload = json.loads(request.data)
         self.assertEqual(request.full_url, "https://api.openai.com/v1/responses")
@@ -91,7 +94,9 @@ class OpenAITests(unittest.TestCase):
         self.assertEqual(payload["service_tier"], "ultrafast")
         self.assertLessEqual(payload["max_output_tokens"], 1024)
         self.assertEqual(result.service_tier, "ultrafast")
-        self.assertEqual(result.text, "Healer FIRST!")
+        self.assertEqual(result.text, "You are welcome, folks!")
+        self.assertEqual(result.task, 'reply')
+        self.assertIn('task', payload['text']['format']['schema']['required'])
 
     @patch("companion.core.urllib.request.build_opener")
     def test_responses_refusal_or_incomplete_never_used(self, build_opener):

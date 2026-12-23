@@ -1,17 +1,23 @@
-# Manual smoke test — v0.7.0
+# Manual smoke test — v0.7.1
+
+The v0.7.1 prompt update works with the existing v0.7.0 addon: restart only the Windows helper to use reply drafting. The full installation procedure below applies when replacing addon files.
 
 All game actions below are performed by the player. No public chat message needs to be sent to complete the test. Update the addon and companion together, close any old companion instance, then start only one copy of Start.cmd. Restart the game yourself to load the updated files.
 
 ## Basic flow
 
 1. In Windows, click Sol Ultrafast for live mode, or keep offline simulation for the first clipboard check. Leave the shared Expressive checkbox at the top **unchecked**. The game has no mode/settings controls.
-2. Create an ordinary WoW macro containing only `/rp`, place it on an action bar, and click it. The small panel should contain Original, Rewrite, Preview and a chat-handoff button. Repeated clicks should focus/open it rather than toggle it closed. `/rp status` should show **0.7.0 / Interface 16001**.
+2. Create an ordinary WoW macro containing only `/rp`, place it on an action bar, and click it. The small panel should contain Original, Rewrite, Preview and a chat-handoff button. Repeated clicks should focus/open it rather than toggle it closed. `/rp status` should show **0.7.1 / Interface 16001** (or 0.7.0 for the compatible existing addon).
 3. Enter `Wait for the healer's mana; do not pull yet.` Click Rewrite (改写). In the temporary selected request box, press **Ctrl+C**. It should close and focus Preview; if it does not, click Preview manually.
 4. Wait for the Windows completion bell/status. Press **Ctrl+V** in Preview (预览). If sound is muted, check the Windows status yourself. If the pasted text is still a WOWRP request, do not hand it off; check the helper and replace the preview after processing completes.
 5. Confirm the Normal result preserves waiting and negation without a political joke. Edit the preview slightly yourself to verify it is editable. Outside combat, click Put in Chat Box — Do Not Send. Confirm the selected native channel and edited text, then **press Escape to cancel**.
 6. In Windows, enable Expressive mode. Optionally supply a short note in Expressive Context and choose whether to attach game context. Return to the game, click the macro and enter `This auction-house potion is far too expensive.` Click Rewrite, Ctrl+C, wait for the bell, then Ctrl+V into Preview. Check that a joke, if present, fits the draft and does not invent actual price movements or player abilities. Inspect native handoff and cancel with Escape again.
 
 The clipboard completion and Windows recent-result display are automatic; the in-game preview requires the player's paste. The macro never sends chat. Normally the helper can remain minimized while you play; changing its settings requires opening it yourself.
+
+## Reply drafting checks
+
+Using the same copy/wait/paste flow, try `我们能赢！` (a direct statement), `别人说谢谢，怎么回` (an actual thank-you response), and `有人问我是否是真正的DJT` (a playful Azeroth-edition answer). `你们还缺1个治疗吗？` must remain a question. Check both manual style selections; selecting Reply must not enable Expressive by itself. For `别人问我22:00开吗，我想说时间没定，怎么回？`, confirm the answer leaves the time undecided. Review facts and cancel native chat with Escape; no public message is needed.
 
 ## Additional checks
 

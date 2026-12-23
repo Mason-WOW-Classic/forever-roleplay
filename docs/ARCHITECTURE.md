@@ -1,6 +1,6 @@
 # Architecture and review notes
 
-This document describes the shipped source, not a Blizzard endorsement or a claim about any account's historical behavior. The current implementation is v0.7.0, prepared for Forever 1.60.1 (Interface 16001). The game window is a small draft/preview panel opened by `/rp`; all settings are in Windows. In-game acceptance remains a manual player check. See [current workflow and validation](COMPACT-WORKFLOW.md).
+This document describes the shipped source, not a Blizzard endorsement or a claim about any account's historical behavior. The current implementation is v0.7.1, prepared for Forever 1.60.1 (Interface 16001). The game window is a small draft/preview panel opened by `/rp`; all settings are in Windows. In-game acceptance remains a manual player check. See [current workflow and validation](COMPACT-WORKFLOW.md).
 
 ## Player-controlled flow
 
@@ -21,6 +21,10 @@ WOWRP/4 carries source and optional game context, without a mode. The Windows ch
 The companion replaces the clipboard only after checking the sequence and exact original request while holding the clipboard lock. Copying something else, pausing, or changing configuration invalidates an older result. A failed, refused, oversized, or disallowed output is not automatically retried or sent.
 
 The addon can place reviewed text in the native chat edit box after the player clicks the explicit button. It reads the current supported native channel instead of offering game-side channel settings, then checks combat state, membership, an existing native draft, focus override, the returned edit box, byte capacity and final text/channel. It opens only the channel prefix first, then fills the message without the prefix. Whispers/custom/unreadable channels require manual native paste. It never calls send methods or presses Enter. The addon cannot cancel an external HTTP request after a zone change/local edit, or clear a game preview when Windows settings change; prepare/copy again and review the result.
+
+## Message intent
+
+The model distinguishes a direct draft (`rewrite`) from a request to compose an answer (`reply`), independently of the manual style mode. Ordinary chat questions remain questions; ambiguous input defaults to rewriting. Strict output schema carries task metadata to the helper status only; clipboard/game transport remains plain text. Reply drafts can omit numbers merely quoted in an incoming question, so exact numeral equality applies only to rewrites. Required facts, intent recognition and reply numbers still need player review. See [reply-drafting rules and evaluation](REPLY-DRAFTING.md).
 
 ## Scene context
 
@@ -58,6 +62,6 @@ The ctypes allocations, locks and memmove in clipboard.py operate on the compani
 
 ## Evidence and limits
 
-The v0.7 suite has 106 checks, including 39 Lua simulations with the optional developer-only Lupa runtime. A hidden Windows UI construction check uses offline settings and a fake clipboard. Two fixed synthetic drafts also passed the Lua-v4-to-Windows-to-provider path. These are not live game tests. Historical model reports retain their dates/prompt hashes and do not certify game operation. CI runs local tests and packaging without API keys or paid calls.
+The v0.7.1 suite has 110 checks, including 39 Lua simulations with the optional developer-only Lupa runtime. A hidden Windows UI construction check uses offline settings and a fake clipboard. Two fixed synthetic drafts passed the Lua-v4-to-Windows-to-provider path in v0.7.0. The v0.7.1 prompt separately passed 12 synthetic intent cases, including three paraphrases absent from the prompt examples. These are not live game tests. Historical model reports retain their dates/prompt hashes and do not certify game operation. CI runs local tests and packaging without API keys or paid calls.
 
 The source manifest and package checks allow a reviewer to relate source files to the published source bundles. A Git tag identifies a revision; hashes identify particular file bytes. Neither proves which software someone actually ran, guarantees account safety, or resolves naming/chat-content policy questions. Blizzard retains its own policy and enforcement decisions.

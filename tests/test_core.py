@@ -111,6 +111,26 @@ class CoreTests(unittest.TestCase):
         with self.assertRaises(RewriteError):
             validate_output({"mode": "normal", "text": "Need 2 tanks"}, "Need 1 tank", "normal")
 
+    def test_reply_can_answer_without_repeating_numbers_in_an_incoming_question(self):
+        result = validate_output({'mode':'normal','task':'reply','text':"The time isn't set yet, folks."},
+                                 '别人问我22:00开吗，我想说时间没定，怎么回？')
+        self.assertEqual(result.task, 'reply')
+        with self.assertRaises(RewriteError):
+            validate_output({'mode':'normal','task':'rewrite','text':'Need 2 tanks!'}, 'Need 1 tank!')
+
+    def test_legacy_result_task_defaults_to_rewrite_and_invalid_task_is_rejected(self):
+        self.assertEqual(validate_output({'mode':'normal','text':'Hello!'}, 'hi').task, 'rewrite')
+        for task in ('answer', None, [], 42):
+            with self.assertRaises(RewriteError):
+                validate_output({'mode':'normal','task':task,'text':'Hello!'}, 'hi')
+
+    def test_reply_task_keeps_mode_topic_length_and_command_guards(self):
+        for text in ('/run test', 'MAGA!', 'bad\nline', 'x'*141, 'WOWRP/4 request'):
+            with self.assertRaises(RewriteError):
+                validate_output({'mode':'normal','task':'reply','text':text}, '怎么回？')
+        with self.assertRaises(RewriteError):
+            validate_output({'mode':'expressive','task':'reply','text':'Hello!'}, '怎么回？', 'normal')
+
     def test_topic_backstop_rejects_explicit_markers_in_both_modes(self):
         banned = ('MAGA!', 'M.A.G.A.', 'ＭＡＧＡ', 'Make Azeroth Great Again!',
                   'Make-our-group-great-again!', 'Keep America Great',

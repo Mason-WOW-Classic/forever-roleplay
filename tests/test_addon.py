@@ -182,7 +182,7 @@ class AddonTests(unittest.TestCase):
         source.scripts.OnCursorChanged(source, 0, -10, 1, 14)
         self.assertEqual(source.parent.scroll, 10)
         g.SlashCmdList.FOREVERRP('status')
-        self.assertTrue(any('0.7.0' in w.GetText(w) for w in widgets if w.kind == 'FontString'))
+        self.assertTrue(any(self.rp.version in w.GetText(w) for w in widgets if w.kind == 'FontString'))
 
     def test_v4_lua_request_has_no_mode_and_matches_python_transport(self):
         context = '地点：死亡矿井\n队友：Player1 - 牧师'
