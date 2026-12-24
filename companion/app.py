@@ -41,7 +41,7 @@ class App:
         self.language = tk.StringVar(value=self.config.output_language)
         self.tier = tk.StringVar(value=self.config.service_tier)
         self.secret = tk.StringVar()
-        self.expressive = tk.BooleanVar(value=False)
+        self.expressive = tk.BooleanVar(value=True)
         self.include_game_context = tk.BooleanVar(value=self.config.include_game_context)
         self._build()
         root.update_idletasks()
@@ -67,7 +67,7 @@ class App:
         outer.pack(fill="both", expand=True)
         ttk.Label(outer, text="Real DonaldTrump", font=("Segoe UI", 20, "bold")).pack(anchor="w")
         ttk.Label(outer, text="游戏宏 /rp → 输入并点改写 → Ctrl+C → 听到叮声 → Ctrl+V 预览").pack(anchor="w", pady=(3, 6))
-        ttk.Checkbutton(outer, text="发挥模式（作用于游戏和桌面试用；不勾选为正常模式）",
+        ttk.Checkbutton(outer, text="桌面试用：发挥模式（默认开启；游戏以插件内开关为准）",
                         variable=self.expressive, command=self.style_changed).pack(anchor="w", pady=(0, 6))
         ttk.Label(outer, textvariable=self.status, wraplength=750, foreground="#175a7a").pack(fill="x", pady=(0, 12))
         tabs = ttk.Notebook(outer)
@@ -106,7 +106,7 @@ class App:
         self.context.bind("<<Modified>>", self.context_changed)
         ttk.Button(background, text="填入死亡矿井示例（虚构队友）", command=self.context_example).pack(anchor="w")
         ttk.Label(background, text="背景只帮助选梗，不会自动更改招募需求，也不能证明玩家的专精或副本熟练度。", wraplength=730).pack(anchor="w", pady=8)
-        tabs.select(panel)
+        tabs.select(settings)
         ttk.Label(panel, text="① 输入原句，点“准备复制”。② 在请求框按 Ctrl+C。③ 听到提示后，在结果框按 Ctrl+V。", wraplength=730).pack(anchor="w")
         ttk.Label(panel, text="模式使用窗口顶部的复选框；可在“发挥背景”页补充情境。").pack(anchor="w")
         self.source = tk.Text(panel, height=2, wrap="word", undo=True, font=("Microsoft YaHei UI", 11))
@@ -127,12 +127,12 @@ class App:
         ttk.Label(panel, text="最近返回（仅本次会话；可选中手动复制）：").pack(anchor="w")
         self.result = tk.Text(panel, height=3, wrap="word", state="disabled", font=("Microsoft YaHei UI", 10))
         self.result.pack(fill="both", expand=True, pady=4)
-        ttk.Label(outer, text="游戏模式由 Windows 控制。只处理带标记的手动复制；自动更新剪贴板，自己粘贴、发送。", wraplength=750).pack(anchor="w", pady=(10, 0))
+        ttk.Label(outer, text="游戏模式在插件窗口切换，默认发挥。只处理带标记的手动复制；自己粘贴、发送。", wraplength=750).pack(anchor="w", pady=(10, 0))
 
     def _set_mode_status(self):
         mode = "发挥" if self.expressive.get() else "正常"
         provider = "离线模拟，不会联网" if self.config.demo else f"{self.config.model} / {self.config.service_tier}"
-        self.status.set(f"监听中 · {mode}模式 · {provider} · 仅处理带标记请求。")
+        self.status.set(f"监听中 · 桌面试用：{mode} · 游戏模式由插件选择 · {provider} · 仅处理带标记请求。")
 
     def apply(self):
         try:
@@ -187,15 +187,14 @@ class App:
         self.request.delete("1.0", "end")
         self.pasted.delete("1.0", "end")
         label = "发挥" if self.expressive.get() else "正常"
-        self.status.set(f"已选择{label}模式（游戏与桌面共用）。处理中结果已失效，请重新复制请求。")
+        self.status.set(f"桌面试用已选择{label}模式；游戏内选择独立。处理中结果已失效，请重新复制请求。")
 
     def context_changed(self, _event=None):
         if not self.context.edit_modified():
             return
         self.context.edit_modified(False)
-        if self.expressive.get():
-            self.style_changed()
-            self.status.set("背景已修改，处理中结果已失效；请重新复制请求。")
+        self.style_changed()
+        self.status.set("背景已修改，处理中结果已失效；请重新复制请求。")
 
     def context_policy_changed(self):
         self.style_changed()
@@ -238,10 +237,9 @@ class App:
                 request = self.flow.observe(wire)
                 if request:
                     generation, draft = request
-                    if draft.mode is None:
-                        expressive = self.expressive.get()
-                        context = self.context.get("1.0", "end-1c") if expressive else ""
-                        draft = resolve_request(draft, expressive, context, self.config.include_game_context)
+                    expressive = draft.mode == "expressive" if draft.mode is not None else self.expressive.get()
+                    context = self.context.get("1.0", "end-1c") if expressive else ""
+                    draft = resolve_request(draft, expressive, context, self.config.include_game_context)
                     self.status.set("正在改写… 可以继续游戏；再次复制其他内容会使本次结果失效。")
                     if self.future:
                         self.future.cancel()  # Keep at most one queued request.

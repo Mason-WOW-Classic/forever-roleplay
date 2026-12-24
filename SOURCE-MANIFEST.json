@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "project": "ForeverRP",
-  "version": "0.7.2",
+  "version": "0.8.0",
   "files": [
     {
       "path": ".gitattributes",
@@ -30,8 +30,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 20653,
-      "sha256": "0951af5e6edf3da7745b245d4d0200304c9115b77eab51d250cd81cb14043773"
+      "bytes": 12880,
+      "sha256": "06d79653f1c0b4cb26ff2bc308d0cc80fe8e2be515622fd931c562dd82af8ca6"
     },
     {
       "path": "Start.cmd",
@@ -51,17 +51,17 @@
     {
       "path": "addon/ForeverRP/Core.lua",
       "bytes": 2940,
-      "sha256": "257d04dbd58b167f7f11acb6f7e8deb13b42ea6cde8fff048c3f5b042ba81435"
+      "sha256": "06b29a4badc25050766a47b40aab2e72f41b9709e55b2086bd11aba4836685af"
     },
     {
       "path": "addon/ForeverRP/ForeverRP.toc",
       "bytes": 216,
-      "sha256": "53b2c2832916b6588351f6b6d25081f069e5d7eef0294583c2fe8bec86ff0501"
+      "sha256": "762ec060a510ec9a2df8b254abc96b08f546b3f8b885f5d94e48ecb47e4135d8"
     },
     {
       "path": "addon/ForeverRP/ForeverRP_Forever.toc",
       "bytes": 216,
-      "sha256": "53b2c2832916b6588351f6b6d25081f069e5d7eef0294583c2fe8bec86ff0501"
+      "sha256": "762ec060a510ec9a2df8b254abc96b08f546b3f8b885f5d94e48ecb47e4135d8"
     },
     {
       "path": "addon/ForeverRP/LICENSE",
@@ -75,18 +75,18 @@
     },
     {
       "path": "addon/ForeverRP/UI.lua",
-      "bytes": 8172,
-      "sha256": "11a61fe9741e9c2ab90f55c8e24a2d03bc1e9cde5ef82b67f20c513be4d1627f"
+      "bytes": 9160,
+      "sha256": "1de6166820eb03d299bbe1dcc6fa2bbeee0bd2099255b6321c87e144c6404e90"
     },
     {
       "path": "companion/__init__.py",
       "bytes": 106,
-      "sha256": "c041346df5cb6202463732c29c0a4d2bd9f7072abff09ba16d4a69057ccc43fe"
+      "sha256": "4f18dad7e12c66c0a40488ff2593d3b8c43b131fb31039345c0309aae46df0bf"
     },
     {
       "path": "companion/app.py",
-      "bytes": 17107,
-      "sha256": "e7bb0d7731cdde4ceb8c9753b93d9e3a7b58d9fc3c6a5a13c018b496488d46ee"
+      "bytes": 17116,
+      "sha256": "afbf38c10d6a8752df4e392536bf056481fb3be4509a33d736530cd0a0fa03ec"
     },
     {
       "path": "companion/clipboard.py",
@@ -95,8 +95,8 @@
     },
     {
       "path": "companion/core.py",
-      "bytes": 38099,
-      "sha256": "49939563bd5169df737e6f8a16d67feef80898cba8d3e7c9ce8ef763e5bf3fdf"
+      "bytes": 39874,
+      "sha256": "83f00d46dae097c604520f2f810ecfad3cb749a6c5c840d06540b354604eeca8"
     },
     {
       "path": "config.example.json",
@@ -105,18 +105,18 @@
     },
     {
       "path": "docs/ACCEPTANCE.md",
-      "bytes": 8564,
-      "sha256": "73e741416e462a4c5c28e0ff6c53cf19b045dbef3d3a1549c12cd1c26044bd4d"
+      "bytes": 9210,
+      "sha256": "ce4045673fe7d44517aaf4a2c8ca454dec6410d76ca7159df4f012498e49d3a3"
     },
     {
       "path": "docs/ARCHITECTURE.md",
-      "bytes": 8535,
-      "sha256": "fadb281cfcff0a4dd7f1e789da99d5ab4a8a58bee754fe66177f16308cc49e63"
+      "bytes": 9115,
+      "sha256": "88ac422b5c9435b3cb095911ca21dd8d53dcfd4001c3a15b8f92738fe71e0614"
     },
     {
       "path": "docs/COMPACT-WORKFLOW.md",
-      "bytes": 5184,
-      "sha256": "b021fd14c406e16c7d1328dfacd0f047d007252e7775ad08714f10f3ede586ae"
+      "bytes": 5500,
+      "sha256": "3b501bfbebf1c5ae2018241e5777af0c053f9686874f566f7e020e3073a722b0"
     },
     {
       "path": "docs/CONTEXT.md",
@@ -130,13 +130,18 @@
     },
     {
       "path": "docs/EXPRESSIVE-STYLE.md",
-      "bytes": 6384,
-      "sha256": "47ab63d8286afa0e744c1384a8f6e87df224cbfd3a5e468b50cf107fb63f1314"
+      "bytes": 6701,
+      "sha256": "4bbf4514debae1b3db566869633c5c2d8c0a738729e34468daa022bd78a27c89"
     },
     {
       "path": "docs/FLAGSHIP-COMPARISON.md",
       "bytes": 4830,
       "sha256": "ec88e603409ad9fd3bd9f09046fdade5a019cce6a62e6a571f1bf6cfe26b3f42"
+    },
+    {
+      "path": "docs/IN-GAME-MODE.md",
+      "bytes": 5911,
+      "sha256": "56dfac8bf1fb2f1b8c8cb6b848650f7e4bd7336794cec49de40f67f915453b47"
     },
     {
       "path": "docs/LIVE-CLIENT-VALIDATION.md",
@@ -145,8 +150,8 @@
     },
     {
       "path": "docs/MANUAL-SMOKE-TEST.md",
-      "bytes": 6034,
-      "sha256": "3660a58d37e838c750b39320008537b3f98c11d51d7b5e8109059c143750d14b"
+      "bytes": 5599,
+      "sha256": "64c0e2182ce39b5911fc4b1beafbbc1bec28c8d7b36a1550094640bcc099b25c"
     },
     {
       "path": "docs/OPENAI-EVALUATION.md",
@@ -155,8 +160,8 @@
     },
     {
       "path": "docs/PARODY-VOICE.md",
-      "bytes": 5716,
-      "sha256": "f23468980be95f7f11c983c950c1ebcd8b4af9aa310215e9912d9b9d0feefa9e"
+      "bytes": 6002,
+      "sha256": "7b102107548e00db66ae3467c8f3b394447ed25fec8eed6fa3efcc4bf925a2f4"
     },
     {
       "path": "docs/RECENT-KILLS.md",
@@ -171,12 +176,12 @@
     {
       "path": "docs/RELEASE-VERIFICATION.md",
       "bytes": 1724,
-      "sha256": "33bc55b88b399802e5b7f35c94c1bd66c7dccce059e583e36eaeb4a2cff7ad45"
+      "sha256": "019b66b1d08c46ad10a28771eeefbacda834fde3f47a061ac32f2be1c917aef0"
     },
     {
       "path": "docs/REPLY-DRAFTING.md",
-      "bytes": 5327,
-      "sha256": "c96b3fc4cd3b2c73545e41d4b062a485a248ade066b968d4bbb926cbceeec88f"
+      "bytes": 5536,
+      "sha256": "1b274b800a21127395e39361e26435bafa1145bba8d05e568b30236aca6f8cd5"
     },
     {
       "path": "docs/SOL-MANUAL-EVALUATION.md",
@@ -185,8 +190,8 @@
     },
     {
       "path": "docs/TOPIC-BOUNDARIES.md",
-      "bytes": 4748,
-      "sha256": "0f76f46ecc92673e3681e0f27c4138a35fa9809e2ac22314ac4e4d714f439682"
+      "bytes": 5109,
+      "sha256": "1e6287a8db3450309b1bd4fdd8d05e156965ca58b8d02b622daa4be0ba0ba7af"
     },
     {
       "path": "docs/openai-live-astra-chinese.json",
@@ -354,6 +359,16 @@
       "sha256": "0c5961b34820d7eeb2afd66913ccc198beda6303445c066369316716a989562e"
     },
     {
+      "path": "docs/openai-live-v073-political-mapping-english.json",
+      "bytes": 5635,
+      "sha256": "bef7ebb3e0215fa977f533602126579ef2f0c24e03ee1f91304d843119e4eca9"
+    },
+    {
+      "path": "docs/openai-live-v080-game-mode-smoke.json",
+      "bytes": 2496,
+      "sha256": "46ae9e19fac76b97be7c39cec60cd3ebd314a6f4dd9cc3127a22553d9c971210"
+    },
+    {
       "path": "docs/openai-live-verified-chinese.json",
       "bytes": 7332,
       "sha256": "79d114a4c886227f914ac64ae908bdcf50e33ab961422e67385d3cc463e9df98"
@@ -365,8 +380,8 @@
     },
     {
       "path": "tests/test_addon.py",
-      "bytes": 11950,
-      "sha256": "96d3556115f0d1ec7aeba794628ef90f169c451e2151acb596cbee015c5f62d8"
+      "bytes": 13623,
+      "sha256": "77473674071812d14cb5092888c2018fa4078ac426da476d9e15a035474da01d"
     },
     {
       "path": "tests/test_chat.py",
@@ -375,13 +390,13 @@
     },
     {
       "path": "tests/test_core.py",
-      "bytes": 15296,
-      "sha256": "8d5fa2c9243f6fa1f7bc3c5eb938ef96b5e618112f87e746d27d85b58415a571"
+      "bytes": 15874,
+      "sha256": "69434f7a20a96bce1297b5c70e6fd918c0972ce463a3a2cde9af594b6a9d1347"
     },
     {
       "path": "tests/test_flow.py",
-      "bytes": 10677,
-      "sha256": "7b90c62998e8f5c0a9db3615eea683b2c003e0542968aa5960fb331ef864f748"
+      "bytes": 12316,
+      "sha256": "3b0472edb1703a7a9f81100589aca1b24951e6620182fcc36314325f51a307b9"
     },
     {
       "path": "tests/test_install.py",
@@ -415,8 +430,8 @@
     },
     {
       "path": "tools/live_eval.py",
-      "bytes": 11111,
-      "sha256": "5236576099d0ffcc4200ffc8f93f6b4a90533afda4a15f2ad1f22a80a374a69d"
+      "bytes": 11823,
+      "sha256": "e3776df5462539b7cf9b50fe4c3a1f6d114292aece9cb458d50afba94d23ae47"
     },
     {
       "path": "tools/provenance.py",

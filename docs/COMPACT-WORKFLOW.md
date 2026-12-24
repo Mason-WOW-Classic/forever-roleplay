@@ -1,5 +1,7 @@
 # v0.7.0 compact clipboard workflow
 
+> Current v0.8.0 moves the Expressive checkbox back into the game and defaults it on. Game requests use explicit-mode v3; Windows retains model/language/context settings. The v0.7 workflow and results below are historical. See [current mode behavior](IN-GAME-MODE.md) and [manual smoke test](MANUAL-SMOKE-TEST.md).
+
 Latest prompt update: v0.7.2 adds a [more developed comic voice](PARODY-VOICE.md), validated with 15 synthetic live samples and the same 110 offline tests. The clipboard workflow remains unchanged and v0.7 game addons remain compatible.
 
 Current prompt update: v0.7.1 adds [direct drafts and reply requests](REPLY-DRAFTING.md), with 110 offline tests and 12 new synthetic live calls. The workflow below is unchanged. Its v0.7.0 validation counts and unchanged-persona note describe that historical release, not the current prompt. Restarting only the Windows helper enables v0.7.1 with the existing v0.7.0 addon.

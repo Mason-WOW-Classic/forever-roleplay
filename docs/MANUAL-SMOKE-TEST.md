@@ -1,38 +1,36 @@
-# Manual smoke test — v0.7.2
+# Manual smoke test — v0.8.0
 
-The v0.7.2 prompt update works with the existing v0.7.0/v0.7.1 addon: restart only the Windows helper to use the stronger Expressive voice. Expressive resets to unchecked at startup; enable it yourself for parody testing. The full installation procedure below applies when replacing addon files.
+All game actions below are performed by the player. No public message needs to be sent. Update both addon and companion; close any old helper instance, then start only one Start.cmd. Manually reload/restart the game after replacing addon files.
 
-All game actions below are performed by the player. No public chat message needs to be sent to complete the test. Update the addon and companion together, close any old companion instance, then start only one copy of Start.cmd. Restart the game yourself to load the updated files.
+## Basic flow and mode switch
 
-## Basic flow
+1. In Windows Model Settings, choose Sol Ultrafast for live mode or keep offline simulation for an initial transport check. The top Windows checkbox is for Desktop Trial. It does not override game mode.
+2. Click a normal action-bar macro containing only `/rp`. Original, a **checked 发挥模式 checkbox at the upper right**, Rewrite, Preview and native handoff should appear. `/rp status` should show **0.8.0 / Interface 16001** and the current mode. Repeated macro clicks open/focus rather than toggle closed.
+3. Leave Expressive checked. Enter `This potion is too expensive; I cannot afford it.` Click Rewrite, press Ctrl+C in the selected temporary request, wait for the Windows bell/status, then Ctrl+V into Preview. The reply can develop a connected joke but must retain inability to afford it. If a WOWRP packet is pasted, inspect the helper before proceeding.
+4. Edit the preview slightly. Outside combat, click Put in Chat Box — Do Not Send. Confirm native text/channel; **press Escape to cancel**.
+5. Reopen `/rp`. Uncheck 发挥模式. The request/preview must clear. Enter `Wait for the healer's mana; do not pull yet.` Repeat Rewrite, Ctrl+C, wait and Ctrl+V. Normal must be concise, preserve negation, contain no political punchline and stay within 140 UTF-8 bytes. Review native handoff and cancel again.
+6. Turn the Windows Desktop Trial checkbox on while the game checkbox remains off. Copy a fresh game request: it must still be Normal. Reverse the selections and repeat: the game must remain Expressive. Set model/background in Windows independently.
+7. Close/reopen the game panel: the chosen mode must persist in-session. Manually reload the addon when ready: Expressive should return to checked. No mode preference is saved across loads.
 
-1. In Windows, click Sol Ultrafast for live mode, or keep offline simulation for the first clipboard check. Leave the shared Expressive checkbox at the top **unchecked**. The game has no mode/settings controls.
-2. Create an ordinary WoW macro containing only `/rp`, place it on an action bar, and click it. The small panel should contain Original, Rewrite, Preview and a chat-handoff button. Repeated clicks should focus/open it rather than toggle it closed. `/rp status` should show **0.7.2 / Interface 16001** (or 0.7.0/0.7.1 for a compatible existing addon).
-3. Enter `Wait for the healer's mana; do not pull yet.` Click Rewrite (改写). In the temporary selected request box, press **Ctrl+C**. It should close and focus Preview; if it does not, click Preview manually.
-4. Wait for the Windows completion bell/status. Press **Ctrl+V** in Preview (预览). If sound is muted, check the Windows status yourself. If the pasted text is still a WOWRP request, do not hand it off; check the helper and replace the preview after processing completes.
-5. Confirm the Normal result preserves waiting and negation without a political joke. Edit the preview slightly yourself to verify it is editable. Outside combat, click Put in Chat Box — Do Not Send. Confirm the selected native channel and edited text, then **press Escape to cancel**.
-6. In Windows, enable Expressive mode. Optionally supply a short note in Expressive Context and choose whether to attach game context. Return to the game, click the macro and enter `This auction-house potion is far too expensive.` Click Rewrite, Ctrl+C, wait for the bell, then Ctrl+V into Preview. Check that a joke, if present, fits the draft and does not invent actual price movements or player abilities. Inspect native handoff and cancel with Escape again.
+The helper automatically updates unchanged clipboard text and its recent-result display. The in-game preview still requires the player's paste. The bell respects mute/volume and does not populate the game UI. Enter in addon edit boxes never sends chat.
 
-The clipboard completion and Windows recent-result display are automatic; the in-game preview requires the player's paste. The macro never sends chat. Normally the helper can remain minimized while you play; changing its settings requires opening it yourself.
+## Voice and reply drafting
 
-## Reply drafting checks
+- Compare the same supplied comic excuse/friendship in Expressive and Normal. Expressive may develop several sentences of denial, ridiculous justification and deal-making spin. It need not name a politician or force a self-own. It must not turn a plain accidental loss into a claim of deliberately throwing.
+- A relevant political analogy supplied in Windows notes can ground a joke; the named meme menu is not a whitelist. It must not create literal game trades, fees, ceasefires, promises or new tactical orders. See [actual synthetic examples](IN-GAME-MODE.md).
+- Try `我们能赢！` (statement), `别人说谢谢，怎么回` (a direct thank-you reply), `有人问我是否是真正的DJT` (playful Azeroth-edition answer) and `你们还缺1个治疗吗？` (question remains a question). Task inference must not switch the chosen style.
+- Try `别人问我22:00开吗，我想说时间没定，怎么回？`: the answer should leave time undecided. Required game numbers/facts still need review, especially in reply drafting.
+- LFM must retain counts, roles, time and route; a novice declaration must remain explicit. Urgent battleground orders should stay short even with Expressive enabled. Check both languages and 140/255-byte limits without truncation or splitting.
 
-Using the same copy/wait/paste flow, try `我们能赢！` (a direct statement), `别人说谢谢，怎么回` (an actual thank-you response), and `有人问我是否是真正的DJT` (a playful Azeroth-edition answer). `你们还缺1个治疗吗？` must remain a question. Check both manual style selections; selecting Reply must not enable Expressive by itself. For `别人问我22:00开吗，我想说时间没定，怎么回？`, confirm the answer leaves the time undecided. Review facts and cancel native chat with Escape; no public message is needed.
+## Context and stale-result checks
 
-## Stronger Expressive voice
-
-With Expressive manually enabled, compare a supplied comic excuse (e.g. claiming a loss was intentional and a lore character is a friend) against Normal. Look for several connected sentences developing the premise rather than only catchphrases. Check that a plain accidental loss does not acquire a claim of deliberately throwing, LFM retains counts/time/route, stated inexperience remains explicit and urgent battleground orders stay short. Review before native handoff and cancel with Escape. See [actual synthetic examples](PARODY-VOICE.md).
-
-## Additional checks
-
-- Close the temporary copy box before copying: the cancelled preparation must not hand off an old result. Editing the source or changing main zones must clear request/preview. Long fields should scroll with the wheel, thumb and cursor. Verify your Chinese IME and Ctrl+A/C/V.
-- Changing Windows mode or Expressive notes while a call is pending must invalidate that pending result. Copy a new request. A preview already pasted into the game cannot be cleared remotely; inspect it yourself.
-- Windows Normal mode must exclude both Windows notes and the game snapshot from the model call. The copied packet can still contain scene data because the game cannot see the Windows checkbox. Expressive mode sends only the game context selected for attachment, plus the Windows notes. Over 4,000 combined UTF-8 bytes must fail before an API call.
-- Manually select NPCs/creatures during normal play. At most ten distinct non-player names should be retained, newest first. Selecting a player adds nothing. Main-zone/world changes clear the list; room changes preserve it. No killing or automatic targeting is needed.
-- Handoff must preserve the current supported native channel. Existing native drafts, focus overrides, unavailable group/guild channels and combat/unknown state must be refused. Whispers/custom channels require manual native paste; no automatic fallback to Say.
-- Copy unrelated content or pause during a rewrite: the result must not overwrite the new clipboard. A successful current completion should ring once. The bell respects system volume/mute.
-- Normal model output is limited to 140 UTF-8 bytes, Expressive to 255. Manual game-preview edits use the final 255-byte chat budget. No automatic truncation/splitting or sending is allowed.
+- In Normal game mode, Rewrite must omit game context, and Normal provider calls must omit all background. Expressive can combine game context and Windows notes, subject to the saved attachment checkbox and a 4,000-byte combined budget.
+- During ordinary manual play, select non-player targets: retain ten distinct names, newest first; selecting players adds nothing. Main-zone/world changes clear names, request and preview; room changes retain names. No killing or automatic targeting is required.
+- Switching game mode or editing source clears prepared request and preview. A native handoff before copying, after cancellation or after invalidation must fail. An old clipboard result can still arrive until a new/unrelated copy invalidates it; copy fresh and review.
+- Changing Windows notes, model settings or attachment policy invalidates pending helper results, including when the desktop checkbox differs from game mode. A game preview already pasted cannot be remotely cleared.
+- Copy unrelated content or pause while a call is pending: the old response must not replace that clipboard or ring as a successful completion. A current valid completion should ring once.
+- Confirm source/preview scrolling, Chinese IME and Ctrl+A/C/V. Handoff must preserve the current supported native channel and refuse existing drafts, focus overrides, combat/unknown state, unavailable channels, changed channels and truncation. Whispers/custom channels use manual native paste.
 
 ## Report a failure
 
-Report the version/build from `/rp status`, the numbered step and the Lua error or visible status text. Remove private drafts/player names. Never share key.txt or API keys. For a 401/expired-key error, replace the local key and restart the companion or reapply settings. If the new macro window never reaches the helper, confirm the old companion was closed and the updated version is running.
+Report `/rp status`, the numbered step and visible status/Lua error. Remove private drafts/player names. Never share key.txt or API keys. A 401/expired-key error requires replacing the local API key and restarting/reapplying the helper. If the game checkbox is missing, verify the v0.8 addon files were installed and manually reload/restart the game. If output still uses the old prompt, close the old helper and start one new instance.

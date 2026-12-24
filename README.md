@@ -1,146 +1,91 @@
-# ForeverRP v0.7.2
+# ForeverRP v0.8.0
 
-ForeverRP is a WoW RP draft rewriter with a Windows clipboard companion and a satirical **Real DonaldTrump** persona. **The game window is minimal: draft, Rewrite, and an editable preview. All mode, model, language and background settings live in Windows.** A macro opens the window. After a rewrite completes, the companion automatically replaces the unchanged clipboard and rings the system notification bell. The player pastes, reviews and sends manually.
+ForeverRP rewrites WoW chat and drafts replies in a satirical **Real DonaldTrump** voice. A small game window holds the original, a **default-on Expressive checkbox**, Rewrite and an editable preview. The Windows companion handles model, language and context settings. The player copies, pastes, reviews and sends manually.
 
-Prepared for the released **Forever 1.60.1 client, Interface 16001**, with local build metadata checked against **1.60.1.71619**. Source/API review, offline tests and live model calls are complete. **In-game loading, input and chat acceptance still require manual verification by the player.** See the [current workflow and validation](docs/COMPACT-WORKFLOW.md) and [manual smoke test](docs/MANUAL-SMOKE-TEST.md). No game UI automation is part of the test or installation tools.
+Prepared for **Forever 1.60.1 / Interface 16001**, with local build metadata checked against **1.60.1.71619**. Offline tests and synthetic API calls pass; actual game loading, IME/input and chat acceptance still require the player's manual test. No game UI automation is used. MIT license; copyright Mason-WOW-Classic. This project has no Blizzard approval or compliance certification.
 
-For reviewers: [architecture and data flow](docs/ARCHITECTURE.md), [source/package verification](docs/RELEASE-VERIFICATION.md), [acceptance checklist](docs/ACCEPTANCE.md). MIT license; copyright Mason-WOW-Classic. This project has no Blizzard approval or compliance certification.
+The UI uses Chinese labels. English descriptions below include those labels where useful. Some historical evaluation reports are in Chinese.
 
-The current UI uses Chinese labels. English descriptions below include the original labels where needed. Most supporting evaluation reports are also in Chinese.
+## Game workflow and mode switch
 
-## Try it without the game
+1. Start one copy of **Start.cmd** in Windows. Under **Model Settings (模型设置)**, configure the model or choose **Sol Ultrafast**. A clean installation starts in offline simulation, which checks transport without generating persona text.
+2. Update the addon and companion together for v0.8.0. Reload/restart the game yourself after replacing addon files. Create an ordinary action-bar macro containing only `/rp`.
+3. Click the macro to open/focus the panel. The **Expressive Mode (发挥模式)** checkbox is beside Original, at the top right. It starts **checked each time the addon loads**. Uncheck it for Normal; check it again for Expressive. Closing/reopening the panel preserves the session's choice.
+4. Enter a draft or reply request in **Original (原文)** and click **Rewrite (改写)**. In the temporary selected request box, press **Ctrl+C**.
+5. Wait for the Windows completion bell, then press **Ctrl+V** in **Preview (预览)**. The result is editable. If you paste a WOWRP request, processing has not completed or failed: inspect Windows status before trying again.
+6. Review the text. Outside combat, click **Put in Chat Box — Do Not Send (放入聊天框（不发送）)**. Check the current native channel and text, then press **Enter yourself**, or **Escape to cancel** during testing.
 
-1. Double-click **Start.cmd**. Requires Windows and Python 3.10+ with Tkinter. The launcher also recognizes an existing Codex Python runtime; no pip dependencies are needed to run the companion. Run only one instance.
-2. A clean installation starts in offline simulation mode and makes no network calls. Under **Model Settings (模型设置)**, choose **Sol Ultrafast** to configure the tested `gpt-6.1-sol / ultrafast / low` preset, with English output by default. Live calls require your own API key.
-3. Use the **Expressive Mode (发挥模式)** checkbox at the top of the Windows window. This shared setting controls new game requests and desktop trials. It is unchecked at every startup. It never switches automatically based on the draft.
-4. On the trial tab, enter a draft and click **Prepare Copy (准备复制)**, then press **Ctrl+C** in the selected request box.
-5. Wait for the completion bell/status, click the result box, press **Ctrl+V**, and review the text. The companion does not steal focus. The recent-result view also shows the returned text automatically; it is session-only.
+Changing the game checkbox clears its prepared request and preview. Click Rewrite and copy a fresh request; do not paste an old result after switching. The game cannot revoke a copied request already being processed or authenticate external clipboard text against a draft. The new copied request invalidates the old companion result.
 
-The shortcut buttons provide examples for “kill the healer first,” Maraudon LFM, and auction-house prices. Changing mode or Expressive background invalidates pending results; copy a request again. The companion keeps watching the clipboard while minimized. **Pause (暂停)** stops processing; close the window to exit. For development: `python -m companion.app`.
+**The game checkbox determines the game request's mode.** The Windows checkbox is labeled **Desktop Trial (桌面试用)** and does not override an explicitly supplied game mode. It also defaults to Expressive on startup. Other settings remain in Windows. Full current behavior and evidence: [in-game mode switch](docs/IN-GAME-MODE.md), [manual smoke test](docs/MANUAL-SMOKE-TEST.md).
 
-**Clipboard transport still needs the player's Ctrl+C and Ctrl+V.** The addon cannot automatically read the returned clipboard contents. The completion sound comes from Windows, respects system mute/volume, and does not itself populate the in-game preview. If sound is unavailable, check the companion status.
+## Voice, jokes and reply drafting
 
-## Models and credentials
-
-Put a single-line OpenAI API key in `key.txt` in this directory, or set `OPENAI_API_KEY` / `WOW_RP_API_KEY`. Keys are excluded from settings, chat logs and release bundles. Automatic key-file loading is restricted to the exact official endpoint, `https://api.openai.com/v1`.
-
-The **Sol Ultrafast** preset uses `gpt-6.1-sol / ultrafast / low`. The **OpenAI Small Model (OpenAI 小模型)** preset uses `gpt-5.4-mini / default / none`. Ultrafast is an API service tier with separate API usage and charges; it does not use your Codex chat subscription allowance.
-
-In the final v0.3 context evaluation on October 28, 2026, **all 12 live Sol calls passed format, length, mode and basic language checks**, and every response reported the ultrafast tier. Median Expressive latency was **1.68 seconds in English** and **1.63 seconds in Chinese**. Across all 12 calls, the median was **1.68 seconds** and the maximum was **6.48 seconds**. These measurements include network time and the full response, not the entire clipboard workflow, and are not an SLA. See [context features and testing](docs/CONTEXT.md).
-
-See the [style rules](docs/EXPRESSIVE-STYLE.md) for the joke menu and the [initial Sol evaluation](docs/SOL-MANUAL-EVALUATION.md) for earlier results. The historical [Astra comparison](docs/FLAGSHIP-COMPARISON.md) used older prompts and does not establish which model is faster or funnier.
-
-The GPT-6 path uses the Responses API, strict JSON Schema, `store=false`, low reasoning effort and a 1,024-token output limit. The Mini path uses Chat Completions, no reasoning and a 384-token output limit. There are no automatic retries, model switches or tier fallbacks. References: [Sol model documentation](https://developers.openai.com/api/docs/models/gpt-6.1-sol), [Ultrafast documentation](https://developers.openai.com/api/docs/guides/ultrafast-mode).
-
-Other compatible providers can be configured manually. Base URLs usually end in `/v1`; other providers must support non-streaming Chat Completions with `choices[0].message.content`. For example, a local Ollama endpoint can use `http://localhost:11434/v1`, an already installed model name, and the default tier. This tool does not install or start the model server. Remote endpoints must use HTTPS. Review manually entered session keys and environment variables when changing providers. Output language can be English or **Match Source (跟随原文)**. Non-secret configuration is saved to `settings.json`; the mode checkbox is not saved.
-
-## Direct drafts and reply requests
-
-The model now distinguishes a message you want to say from a request to compose an answer. You can use the same Original box for both; no extra checkbox is needed. This decision is independent of the manually selected Normal/Expressive style.
-
-| Input | Task / actual live output |
+| Selection | Behavior |
 |---|---|
-| 我们能赢！ | Rewrite / We CAN win, folks! |
-| 别人说谢谢，怎么回 | Reply, Normal / You're very welcome, folks. TREMENDOUS! |
-| 有人问我是否是真正的DJT | Reply, Expressive / The Azeroth edition, folks. TREMENDOUS branding, fewer gold-plated elevators! |
-| 你们还缺1个治疗吗？ | Rewrite / Do you still need 1 healer, folks? |
+| Expressive, checked by default | Develop one relevant comic premise through denial, shameless spin, absurd justification, grandiosity and a punchy closer. Several short sentences can form one bit. Maximum 255 UTF-8 bytes. |
+| Normal, unchecked | Concise translation, RP wording or drafted answer. Light confidence, selective caps, “folks” and “tremendous”; no added political punchlines. Maximum 140 UTF-8 bytes. |
 
-A normal question addressed to other players remains a question. A reply request produces one ready-to-send answer, without translating the setup or adding advice about how to respond. Ambiguous inputs default to rewriting. Missing schedules, roles and experience must not be invented; supplied facts and the intended answer take priority over scene context. The Windows completion status indicates which task was chosen, while the clipboard contains only the chat text.
+Expressive is more than a literal translation decorated with catchphrases. A supplied ridiculous excuse, intentional concession or fictional friendship can be amplified in character. Generic deal-making bravado is welcome; self-deprecation and political name-dropping are optional. Urgent combat instructions stay short and useful. Recruitment keeps counts, roles, time, route and requirements; never invent dungeon experience, leadership, fees or carry promises.
 
-The v0.7.1 evaluation used 12 synthetic live calls: all matched the expected task, manually selected mode and basic output checks. Median API duration was **1.29 seconds**, maximum **3.33 seconds**, excluding copy/paste. This small sample does not guarantee intent recognition or humor quality. See [reply-drafting rules, results and limits](docs/REPLY-DRAFTING.md).
+Real-world political analogies are welcome beyond the meme menu: foreign-policy spin, diplomacy, tariffs, business branding, press conferences and declaring victory after an unmet objective. A reference can name public figures/governments or remain implicit. A figurative “beautiful deal” does not mean a new game trade, payment or tactical agreement. Keep the actual game outcome intact; do not invent factual news, quotes or evidence to support a joke. Existing [topic boundaries](docs/TOPIC-BOUNDARIES.md) still apply. See [comic voice development](docs/PARODY-VOICE.md) and [current political mapping examples](docs/IN-GAME-MODE.md).
+
+The model independently distinguishes a message to **rewrite** from a request to **draft a reply**. “我们能赢！” remains a statement; “你们还缺1个治疗吗？” remains a question. “别人说谢谢，怎么回” produces an actual thank-you response; “有人问我是否是真正的DJT” produces a playful Azeroth-edition answer. Ambiguous intent defaults to rewriting. Missing schedules, roles and experience must not be invented. Task metadata appears only in the Windows status, never in the clipboard. See [reply-drafting rules](docs/REPLY-DRAFTING.md).
+
+Both tasks return one physical line, with no commands, game escapes or automatic splitting. Display wrapping depends on the font and chat width. Local guards check mode/task, length, controls, commands and explicit prohibited markers. Literal rewrites also retain the exact Arabic-numeral check. Reply requests can quote numbers the intended answer rejects, so reply facts/numbers rely on the prompt and player review. Humor and full semantic fidelity cannot be automatically guaranteed.
+
+## Windows settings and desktop trial
+
+Requires Windows and Python 3.10+ with Tkinter. The launcher recognizes an existing Codex Python runtime. No pip dependencies are needed to run the companion. Run only one instance. Start.cmd opens the model-settings tab; for development use `python -m companion.app`.
+
+Put a single-line OpenAI API key in `key.txt` beside Start.cmd, or set `OPENAI_API_KEY` / `WOW_RP_API_KEY`. Automatic key-file loading is restricted to `https://api.openai.com/v1`. Keys are excluded from settings and release bundles. The **Sol Ultrafast** preset uses `gpt-6.1-sol / ultrafast / low`, English output by default. The small-model preset uses `gpt-5.4-mini / default / none`. API usage is separately billed and does not use a Codex chat subscription allowance. Model references: [Sol](https://developers.openai.com/api/docs/models/gpt-6.1-sol), [Ultrafast](https://developers.openai.com/api/docs/guides/ultrafast-mode).
+
+The GPT-6 path uses Responses, strict JSON Schema, `store=false`, low reasoning and a 1,024-token output limit. Mini uses Chat Completions, no reasoning and a 384-token output limit. There are no automatic retries, model switches or tier fallbacks. Other compatible endpoints must support non-streaming Chat Completions. Remote endpoints require HTTPS; local HTTP is allowed. Review session/environment keys when changing providers. Non-secret configuration is stored in ignored settings.json; the mode checkbox is not saved.
+
+For a game-free trial, open **无游戏试用**, choose the desktop checkbox, enter a draft and click **Prepare Copy (准备复制)**. Press Ctrl+C in the selected request, wait for the bell and paste into the result box yourself. The recent-result display updates automatically and is session-only. The helper watches while minimized without stealing focus. **Pause (暂停)** stops processing; closing the window exits.
 
 ## Expressive context
 
-All context controls are in the Windows **Expressive Context (发挥背景)** tab. Add optional scene notes there and choose whether to attach the game context. Supplemental notes stay in memory. The checkbox controlling attachment is saved as a non-secret setting; the Expressive checkbox always resets to Normal at startup.
+Windows **Expressive Context (发挥背景)** holds optional notes and the saved game-context attachment preference. Notes remain in memory. In game Expressive mode, Rewrite snapshots readable location/subzone, party names/classes and the ten most recently selected distinct non-player names. Normal game mode does not capture/attach that scene snapshot; the helper excludes all context from Normal provider calls.
 
-When the player clicks Rewrite in the game, the addon snapshots readable location/subzone and party character names/classes, plus the ten most recently selected distinct non-player names. The marked request carries that snapshot when the player presses Ctrl+C. **Because the addon cannot read the Windows mode, the snapshot may be present in the copied request even in Normal mode. The Windows companion discards all context before a Normal model call.** In Expressive mode it combines optional game context with the Windows notes. The total budget is 4,000 UTF-8 bytes; excessive combined context is rejected before a model call instead of silently truncated. Turning off game-context attachment excludes that part from the model request; it does not erase already copied clipboard data.
+The helper combines Windows notes with the optional game snapshot for Expressive requests, regardless of the desktop trial checkbox. Disabling attachment excludes the game part from the model call, not from an already copied request. Combined context above 4,000 UTF-8 bytes is rejected before an API call rather than truncated. Changing notes or attachment policy invalidates pending helper results; copy a new request.
 
-Names are read from the player's manual target changes. Players, unknown identities and restricted/unreadable values are skipped. Retargeting a name moves it to the front, and the list holds at most ten distinct names. Main-zone/world transitions clear it; moving between rooms in one zone preserves it. Selecting a target never calls a model. There is no GUID/combat-log/kill tracking, automatic targeting or saved target history. See [recent-target context](docs/RECENT-TARGETS.md).
+Recent names come only from manual target changes. Players, unknown identities and restricted/unreadable values are skipped. Retargeting moves a name to the front. Main-zone/world transitions clear the list; room changes preserve it. No GUIDs, combat logs, kills, automatic targeting or saved target history are used. Names do not prove hostility, a kill, current targets, player expertise or party roles. See [recent-target context](docs/RECENT-TARGETS.md).
 
-Context supplies material for jokes; the original draft determines requirements and intent. A priest is not automatically a healer, a knowledgeable party member does not make the player experienced, and recently selected targets do not establish hostility, combat, kills or proficiency. A neutral recruitment message must not acquire an invented battle plan. Restricted fields are omitted without bypassing protections.
+## Installation and transport
 
-## Normal and Expressive modes
-
-Both modes follow the [topic boundaries](docs/TOPIC-BOUNDARIES.md): avoid real-world illegal immigration, race/ethnicity, religion, sexual orientation, abortion, MAGA and other supporter-style slogans. “Deport” and “build a wall” are allowed only as game metaphors. China, Russia and Mexico may feature in country/government, trade and infrastructure jokes, without targeting people, ethnic groups or party members' identities. Game classes, fictional races and abilities can still be described normally. A local check rejects explicit prohibited markers before clipboard replacement. If the original meaning depends on an excluded topic, the request fails and the original text is preserved for revision; it is not silently changed to a different meaning.
-
-| Player selection | Rules |
-|---|---|
-| Normal (default) | Concise translation and RP tone. Allows “folks,” “tremendous,” capitalization and mild confidence, without political jokes or self-deprecation. Maximum 140 UTF-8 bytes. |
-| Expressive (checked) | Develops a relevant comic premise through exaggerated denial, shameless spin, grandiosity and a punchy closer. Several short sentences are allowed within 255 UTF-8 bytes. Urgent coordination stays short. |
-
-The mode is selected manually in Windows, never automatically from LFM, combat or other content. Both modes preserve counts, class requirements, locations, times, routes, negation, experience and uncertainty. They must not invent entry requirements, fees, leadership duties, skill promises or claims that the player is incompetent. “TREMENDOUS group” is fine; “I know every boss and will carry you” requires that claim in the original draft. The joke menu includes Biden / Harris / Democratic Party blame-shifting, Epstein mystery and island references, Trump coin price movements, towers and city infrastructure, walls, Fake News, golf and bureaucracy. Develop at most one connected comic premise; it may span several sentences without forcing unrelated jokes or becoming a political speech.
-
-In v0.7.2, Expressive aims for a miniature comic performance rather than a translation with catchphrases attached. An existing ridiculous excuse, intentional concession or fictional friendship can be expanded in character: denial, absurd justification, exaggerated compliments and deal-making bravado. A named political meme is optional, and self-deprecation is not required. This does not permit inventing a deliberate throw when the source only reports a loss, or promising dungeon expertise. Normal remains concise.
-
-For example, the synthetic draft “我们没有输阿拉希，我故意输的。大酋长是我朋友” produced: **“We didn't lose Arathi. I LET them win! The Warchief is a friend of mine. Tremendous friend. You see a defeat; I see diplomacy. Very sophisticated, folks!”** This test draft was not included verbatim in the prompt. All 15 v0.7.2 synthetic live samples passed local format and expected mode/task/basic language checks; humor and facts still require review. See [comic voice rules and evaluation](docs/PARODY-VOICE.md).
-
-Examples from the initial live manual-mode evaluation are below. The source descriptions are translated into English here; the original evaluation used Chinese drafts. For examples with the later joke menu, see the style document linked above.
-
-| Original meaning / selection | Model response |
-|---|---|
-| Need two more for Maraudon: one tank, one healer / Normal | Maraudon! Need two more: one tank, one healer, folks. |
-| Same draft / Expressive | Maraudon! Need 2 more: 1 TANK, 1 HEALER. Let's get this group together, folks! |
-| This auction-house potion is far too expensive / Expressive | That AH potion is WAY too expensive, folks. What is this, Trump coin at launch? |
-| I've never run Maraudon; looking for a group willing to take a newcomer / Expressive | Never run Maraudon before, folks. Looking for a group willing to take a newcomer! |
-
-Both modes return one physical line of text and never split it into multiple messages. Visual wrapping depends on chat-box width and font, so a two-line display limit cannot be guaranteed. The byte budgets still need verification in the released client.
-
-Local validation rejects a mismatched mode, invalid task, excessive length, line breaks, empty results, commands and game escape markup. For literal rewrites it also rejects changes to explicit Arabic numerals. Reply requests can quote a number the intended answer rejects, so that exact-number check does not apply to replies; required facts and numbers rely on the prompt and player review. Invalid output is rejected rather than truncated. Full meaning, Chinese number words and translation accuracy still require player review.
-
-## Install and use the minimal game window
-
-For an upgrade from v0.7.0/v0.7.1 to v0.7.2, restart only the Windows companion to load the new prompt; the existing v0.7 game addons remain compatible. For older versions, update the addon and companion together, then restart both yourself. **v0.7 uses WOWRP/4 requests, whose mode is chosen in Windows. Older companions cannot process them.** The new companion still accepts v2/v3 legacy requests with their explicitly carried mode; v1 is rejected. For the shared Windows mode, use the updated addon.
-
-Copy the entire `addon/ForeverRP` folder into the Forever client's `Interface/AddOns/` directory. Both `ForeverRP.toc` and `ForeverRP_Forever.toc` declare Interface `16001` and the same sources. Alternatively, use the file-only installer from the extracted source directory:
+Copy `addon/ForeverRP` into the Forever client's `Interface/AddOns/` directory. Both TOCs declare Interface 16001 and the same source list. Alternatively, use the file-only installer:
 
 ```powershell
 python tools/install_addon.py --client "C:\Program Files (x86)\World of Warcraft\_forever_"
 python tools/install_addon.py --client "C:\Program Files (x86)\World of Warcraft\_forever_" --install
 ```
 
-The first command only inspects the product/build. The second verifies source hashes, backs up replaced files under `dist/install-backups/`, preserves unrelated files and installs the addon. Writing into Program Files may need an elevated terminal. It never launches, reloads or controls the game. Fully exit and restart the game yourself after installation so new files are discovered.
+The first command inspects only. The second checks source hashes, backs up managed files under dist/install-backups, preserves unrelated files and supports rollback. It never launches or controls the game. Manually reload/restart after replacement. v0.8 needs the updated addon to display the game checkbox and the updated companion to merge Windows notes/attachment settings with explicitly chosen game modes.
 
-Create a normal WoW macro containing just:
-
-```text
-/rp
-```
-
-Place it on an action bar yourself. Clicking it opens/focuses the panel, even if it was already open. `/rp close` hides the panel; `/rp status` shows version/build/interface information.
-
-1. In Windows, choose Normal or Expressive and configure the model/background. The helper can then remain minimized.
-2. Click your `/rp` macro, type a draft in the **Original (原文)** box, and click **Rewrite (改写)**.
-3. A temporary copy box opens with the request selected. Press **Ctrl+C**. The normal Ctrl+C key-up moves focus to the preview; if it does not, click the preview yourself.
-4. Wait for the Windows completion bell, then press **Ctrl+V** in **Preview (预览)**. The returned text is editable. If you still paste a WOWRP request, processing has not completed or failed: check Windows status and paste again after completion.
-5. Review/edit the preview. Outside combat, click **Put in Chat Box — Do Not Send (放入聊天框（不发送）)**. It preserves the currently selected supported native channel instead of providing channel settings in the addon. Review the native channel/text and press **Enter yourself**, or **Escape to cancel** during testing. Whispers/custom/unreadable channels use manual native paste.
-
-There is no automatic in-game preview refresh, automatic paste, keyboard simulation or chat send. Changing the source or zone clears the local prepared request and preview. Changing Windows mode/background invalidates pending companion results, but cannot clear a preview already pasted into the game. Copy a new request and review it; the addon cannot authenticate external clipboard text against a draft.
-
-Handoff refuses combat/unknown state, unavailable group/guild channels, existing native drafts, focus overrides, changed channels and truncation. If handoff is unavailable, manually select a native channel and paste there. Enter in addon edit boxes never sends chat. Long text fields scroll with the wheel, thumb and cursor.
-
-The v4 transport contains no game-side mode setting:
+Game requests reuse the supported mode-bearing WOWRP/3 envelope:
 
 ```text
-WOWRP/4
+WOWRP/3
 Real DonaldTrump
-{"source":"This potion is far too expensive","context":"Location: Stormwind auction house"}
+{"mode":"expressive","source":"This potion is far too expensive","context":"Location: Stormwind auction house"}
 ```
 
-The copied context is optional scene data. Windows chooses the mode at the time of the copy and excludes all context from Normal model calls. Each submitted worker receives a fixed settings snapshot.
+Normal requests carry `"mode":"normal"` and empty context. Desktop trials and older v0.7 addons can still use mode-free WOWRP/4, whose fallback mode comes from the Windows desktop checkbox. v2 remains supported with explicit mode; v1 is rejected. There is no automatic incoming clipboard read in the addon.
 
 ## Failure handling and verification
 
-The companion checks the Windows clipboard sequence number every 100 ms and processes only new copies with the request marker. It uses no keyboard hook. Copying anything else invalidates an old result. Before replacing the clipboard, it compares both the sequence number and exact original request while holding the clipboard lock. Pausing, changing configuration, and switching the shared Windows mode also invalidate pending results. Resuming does not replay old clipboard contents.
+The helper polls clipboard sequence changes every 100 ms and processes only new marked requests. It uses no keyboard hook. Copying anything else invalidates an older result. Before replacing the clipboard, it checks the sequence and exact request while holding the clipboard lock. Pausing or changing settings invalidates pending results; resuming does not replay old contents. Failures preserve the clipboard without truncation or automatic retries. The completion bell respects system mute/volume.
 
-Timeouts, refusals, truncated responses and output-validation failures leave the clipboard unchanged, preserving the original request. Recent results stay in memory; if a Windows clipboard write fails, the recent-result box allows manual copying. After the window closes, an already issued HTTP request may still wait for its timeout, but cannot write back.
+Native handoff refuses combat/unknown state, unavailable channels, existing drafts, focus overrides, mismatched channels/edit boxes and truncation. Whispers/custom channels require manual native paste. Enter in addon edit boxes does not send. Long fields scroll with the wheel, thumb and cursor. The game preview needs the player's paste; there is no automatic paste, simulated input or chat send.
 
-Run `python -m unittest discover -s tests -v` to check the protocol, fake HTTP transport, mode/task propagation, concurrent-result invalidation, pausing, final compare-and-replace behavior, chat handoff and installation rollback. Local HTTP tests require connections to `127.0.0.1`. The full 110-test suite includes 39 Lua simulations, which need the optional developer-only Lupa runtime; see [verification instructions](docs/RELEASE-VERIFICATION.md).
+Run `python -m unittest discover -s tests` for the **113-test suite, including 39 Lua simulations**. Lua checks require the optional developer-only Lupa 2.8 package. The hidden Windows construction check and synthetic live calls do not operate the game. The final prompt passed two Lua-encoder/parser/mode-resolution/provider smoke samples with opposite desktop/game selections. Related earlier prompt revisions have separate historical reports; they do not certify the final prompt or game acceptance.
 
-Copy, model-call and paste behavior has been tested on the Windows desktop. See the [evaluation report](docs/SOL-MANUAL-EVALUATION.md) for manual-mode testing. Companion tests do not establish game-client compatibility: Forever loading, IME behavior, combat-time behavior, channel insertion and byte limits still need manual testing in the player's client. See the [acceptance checklist](docs/ACCEPTANCE.md).
+For reviewers: [architecture/data flow](docs/ARCHITECTURE.md), [source/package verification](docs/RELEASE-VERIFICATION.md), [manual smoke test](docs/MANUAL-SMOKE-TEST.md), [acceptance history](docs/ACCEPTANCE.md). The source manifest and Git tags relate source/package bytes; they do not prove what software someone ran or guarantee account safety.
 
 ## Policy boundaries
 
-The tool does not read or modify game memory, inject code, intercept network traffic, simulate gameplay inputs or send chat automatically. The addon provides a draft and can fill the native chat edit box after an explicit player click. Using the system clipboard does not constitute special permission from Blizzard; this tool has no written Blizzard approval.
+The tool does not read/modify game memory, inject code, intercept traffic, simulate gameplay inputs or send chat automatically. Clipboard use and open source do not constitute Blizzard permission. No written approval or compliance certification is claimed.
 
 - [Blizzard UI Add-On Development Policy](https://us.forums.blizzard.com/en/wow/t/ui-add-on-development-policy/24534)
 - [Blizzard EULA](https://www.blizzard.com/en-us/legal/simple/bfbbb648-bcc6-4b78-a5c7-e2fe20c135df/blizzard-end-user-license-agreement)

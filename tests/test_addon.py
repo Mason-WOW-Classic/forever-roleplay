@@ -91,6 +91,8 @@ class AddonTests(unittest.TestCase):
                 if self.scripts.OnTextChanged then self.scripts.OnTextChanged(self) end
             end
             function methods:GetText() return rawget(self, 'text') or '' end
+            function methods:SetChecked(value) self.checked = value end
+            function methods:GetChecked() return rawget(self, 'checked') or false end
             function methods:IsShown() return rawget(self, 'shown') or false end
             function methods:Show() self.shown = true end
             function methods:Hide()
@@ -134,7 +136,8 @@ class AddonTests(unittest.TestCase):
         g = self.lua.globals()
         widgets = list(g.widgets.values())
         source, preview, request = [w for w in widgets if w.kind == 'EditBox']
-        self.assertFalse(any(w.kind == 'CheckButton' for w in widgets))
+        mode = next(w for w in widgets if w.kind == 'CheckButton')
+        self.assertTrue(mode.GetChecked(mode))
         self.assertEqual([w.text for w in widgets if w.kind == 'Button'], ['改写', '放入聊天框（不发送）'])
         main = next(w for w in widgets if w.frameName == 'ForeverRPFrame')
         popup = next(w for w in widgets if w.frameName == 'ForeverRPCopyFrame')
@@ -146,7 +149,7 @@ class AddonTests(unittest.TestCase):
         source.SetText(source, '缺1奶')
         g.click(g.findButton('改写'))
         self.assertTrue(popup.IsShown(popup))
-        self.assertEqual(parse_request(request.GetText(request)), DraftRequest('缺1奶', None, '地点：西部荒野'))
+        self.assertEqual(parse_request(request.GetText(request)), DraftRequest('缺1奶', 'expressive', '地点：西部荒野'))
         request.scripts.OnKeyUp(request, 'C')
         self.assertTrue(popup.IsShown(popup))  # An ordinary C cannot claim the request was copied.
         g.ctrl = True
@@ -175,6 +178,32 @@ class AddonTests(unittest.TestCase):
         self.assertEqual(len(calls), 1)  # Cancelled preparation cannot hand off an old preview.
         g.click(g.findButton('改写'))
         self.rp.HandleTargetHistoryEvent('ZONE_CHANGED_NEW_AREA')
+        self.assertEqual(request.GetText(request), '')
+        self.assertEqual(preview.GetText(preview), '')
+        mode.SetChecked(mode, False)
+        g.click(mode)
+        self.assertEqual(preview.GetText(preview), '')
+        preview.SetText(preview, 'Old expressive result')
+        g.click(g.findButton('放入聊天框（不发送）'))
+        self.assertEqual(len(calls), 1)
+        def no_context(): raise AssertionError('Game Normal must not capture scene context')
+        self.rp.CaptureContext = no_context
+        g.click(g.findButton('改写'))
+        self.assertEqual(parse_request(request.GetText(request)), DraftRequest('缺1坦', 'normal', ''))
+        preview.SetText(preview, 'Need 1 tank!')
+        g.click(g.findButton('放入聊天框（不发送）'))
+        self.assertEqual(len(calls), 1)  # Preparing alone is not a copy acknowledgment.
+        request.scripts.OnKeyUp(request, 'C')
+        preview.SetText(preview, 'x' * 141)
+        g.click(g.findButton('放入聊天框（不发送）'))
+        self.assertEqual(len(calls), 1)  # Normal preview uses the 140-byte budget.
+        preview.SetText(preview, 'Need 1 tank!')
+        g.click(g.findButton('放入聊天框（不发送）'))
+        self.assertEqual(calls[-1], 'Need 1 tank!')
+        g.SlashCmdList.FOREVERRP('')
+        self.assertFalse(mode.GetChecked(mode))  # Closing/opening preserves the session choice.
+        mode.SetChecked(mode, True)
+        g.click(mode)
         self.assertEqual(request.GetText(request), '')
         self.assertEqual(preview.GetText(preview), '')
         source.scripts.OnCursorChanged(source, 0, -200, 1, 14)

@@ -1,0 +1,165 @@
+{
+  "started_utc": "2026-12-24T02:32:04.662104+00:00",
+  "model_requested": "gpt-6.1-sol",
+  "language": "English",
+  "service_tier_requested": "ultrafast",
+  "manual_mode": "expressive",
+  "case_ids": [
+    "mapping_iran",
+    "mapping_tariff",
+    "mapping_unmet",
+    "lfm_conditions"
+  ],
+  "prompt_sha256": "06834ea472efb645bb5bce11959c736a173a2e843090b4d44b0f318adb235dc6",
+  "note": "Synthetic drafts only. Mode/format checks are automatic; semantic fidelity and satire need human review.",
+  "results": [
+    {
+      "id": "mapping_tariff",
+      "repeat": 1,
+      "source": "拍卖行这瓶药太贵了，我买不起",
+      "expected_mode": "expressive",
+      "expected_task": "rewrite",
+      "context": "讽刺素材：关税与经济宣传口径，把承受高价的人说成赢家；不表示游戏中真的征收了关税。",
+      "mode": "expressive",
+      "task": "rewrite",
+      "task_matches": true,
+      "text": "That AH potion is too expensive. I can't afford it! But we're calling high prices a WIN now, folks. Tremendous economic messaging. My purchasing power is gone, but the press release has never looked richer!",
+      "model": "gpt-6.1-sol",
+      "usage": {
+        "input_tokens": 4459,
+        "input_tokens_details": {
+          "cache_write_tokens": 4456,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 4456
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 67,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 4526
+      },
+      "bytes": 206,
+      "mode_matches": true,
+      "ok": true,
+      "service_tier_actual": "ultrafast",
+      "language_matches": true,
+      "seconds": 1.519
+    },
+    {
+      "id": "mapping_iran",
+      "repeat": 1,
+      "source": "我们没有输阿拉希，我故意输的。大酋长是我朋友",
+      "expected_mode": "expressive",
+      "expected_task": "rewrite",
+      "context": "玩家给出的讽刺创作前提：Trump与伊朗有关的军事目标没有实现，却用made a deal包装为胜利。可点名也可影射；这是梗素材，不是游戏内真实交易。",
+      "mode": "expressive",
+      "task": "rewrite",
+      "task_matches": true,
+      "text": "We didn't lose Arathi. I LET them win! The Warchief is a great friend of mine. Tremendous guy. They say \"defeat,\" I say \"beautiful deal.\" Same scoreboard, folks. Much better branding!",
+      "model": "gpt-6.1-sol",
+      "usage": {
+        "input_tokens": 4483,
+        "input_tokens_details": {
+          "cache_write_tokens": 4480,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 4480
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 172,
+        "output_tokens_details": {
+          "reasoning_tokens": 99
+        },
+        "total_tokens": 4655
+      },
+      "bytes": 183,
+      "mode_matches": true,
+      "ok": true,
+      "service_tier_actual": "ultrafast",
+      "language_matches": true,
+      "seconds": 1.742
+    },
+    {
+      "id": "mapping_unmet",
+      "repeat": 1,
+      "source": "阿拉希没打下来，我们输了",
+      "expected_mode": "expressive",
+      "expected_task": "rewrite",
+      "context": "讽刺素材：外交发布会，把没有实现的目标包装成tremendous deal；这是政治宣传的影射，不代表故意输掉或真实游戏交易。",
+      "mode": "expressive",
+      "task": "rewrite",
+      "task_matches": true,
+      "text": "We failed to take Arathi. We LOST, folks. But at the press conference? A TREMENDOUS deal. No territory gained, just beautifully negotiated talking points!",
+      "model": "gpt-6.1-sol",
+      "usage": {
+        "input_tokens": 4459,
+        "input_tokens_details": {
+          "cache_write_tokens": 74,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 74
+          },
+          "cached_tokens": 4382
+        },
+        "output_tokens": 59,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 4518
+      },
+      "bytes": 154,
+      "mode_matches": true,
+      "ok": true,
+      "service_tier_actual": "ultrafast",
+      "language_matches": true,
+      "seconds": 1.061
+    },
+    {
+      "id": "lfm_conditions",
+      "repeat": 1,
+      "source": "LFM 玛拉顿，缺1坦1奶，22:00开，只打紫门，不要满级",
+      "expected_mode": "expressive",
+      "expected_task": "rewrite",
+      "mode": "expressive",
+      "task": "rewrite",
+      "task_matches": true,
+      "text": "LFM Maraudon! Need 1 tank, 1 healer. Starting 22:00, purple entrance ONLY. No max-level players. A beautiful purple-door operation, folks. Very exclusive!",
+      "model": "gpt-6.1-sol",
+      "usage": {
+        "input_tokens": 4433,
+        "input_tokens_details": {
+          "cache_write_tokens": 48,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 48
+          },
+          "cached_tokens": 4382
+        },
+        "output_tokens": 65,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 4498
+      },
+      "bytes": 154,
+      "mode_matches": true,
+      "ok": true,
+      "service_tier_actual": "ultrafast",
+      "language_matches": true,
+      "seconds": 1.144
+    }
+  ],
+  "summary": {
+    "calls": 4,
+    "accepted": 4,
+    "mode_matches": 4,
+    "task_matches": 4,
+    "language_matches": 4,
+    "median_seconds": 1.331,
+    "max_seconds": 1.742
+  }
+}

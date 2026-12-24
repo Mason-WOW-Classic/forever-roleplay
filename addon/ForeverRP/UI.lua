@@ -94,10 +94,18 @@ local function button(text, x, y, width, callback)
 end
 
 label("原文", -42)
+local expressive = true
+local mode = CreateFrame("CheckButton", "ForeverRPExpressive", frame, "UICheckButtonTemplate")
+mode:SetSize(24, 24)
+mode:SetPoint("TOPLEFT", 390, -34)
+mode:SetChecked(true)
+local modeLabel = mode:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+modeLabel:SetPoint("LEFT", mode, "RIGHT", 2, 0)
+modeLabel:SetText("发挥模式")
 local source = edit(-66, 90)
 label("预览（听到叮声后 Ctrl+V，可编辑）", -212)
 local preview = edit(-236, 100)
-local status = label("模式、模型和背景补充均在 Windows 助手中设置。", -415)
+local status = label("默认发挥；取消上方勾选为正常。模型和背景补充在 Windows 设置。", -415)
 status:SetTextColor(0.45, 0.85, 1)
 
 local copyFrame = CreateFrame("Frame", "ForeverRPCopyFrame", frame, "BasicFrameTemplateWithInset")
@@ -111,23 +119,31 @@ local copyHint = copyFrame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
 copyHint:SetPoint("TOPLEFT", 20, -36)
 copyHint:SetText("请求已全选。Ctrl+C 后等叮声，再在预览框 Ctrl+V。")
 local request = edit(-60, 80, copyFrame)
-local preparedSource
+local preparedSource, preparedExpressive
 local copied = false
 
 local function invalidate()
     preparedSource = nil
+    preparedExpressive = nil
     copyFrame:Hide()
     request:SetText("")
     preview:SetText("")
 end
+mode:SetScript("OnClick", function(self)
+    expressive = self:GetChecked() == true
+    invalidate()
+    status:SetText((expressive and "已开启发挥模式。" or "已切换正常模式。")
+        .. "请重新改写并复制；不要粘贴旧结果。")
+end)
 source:SetScript("OnTextChanged", function()
     invalidate()
-    status:SetText("输入完成后点改写；Windows 助手决定正常 / 发挥模式。")
+    status:SetText((expressive and "发挥模式：" or "正常模式：") .. "输入完成后点改写，再 Ctrl+C。")
 end)
 copyFrame:SetScript("OnHide", function()
     request:ClearFocus()
     if not copied then
         preparedSource = nil
+        preparedExpressive = nil
         status:SetText("复制已取消。请重新点击改写。")
     end
 end)
@@ -144,16 +160,18 @@ end)
 preview:SetScript("OnTextChanged", function()
     local value = preview:GetText()
     if value == "" then return end
-    local text, err = RP.CheckResult(value)
-    status:SetText(text and ("预览 " .. #text .. "/255 字节，可编辑；核对后放入聊天框。") or err)
+    local text, err = RP.CheckResult(value, expressive)
+    local budget = expressive and 255 or 140
+    status:SetText(text and ("预览 " .. #text .. "/" .. budget .. " 字节，可编辑；核对后放入聊天框。") or err)
 end)
 
 button("改写", 20, -166, 110, function()
     RP.RefreshTargetZone(false)
-    local context = RP.CaptureContext() or ""
-    local wire, err = RP.DesktopRequest(source:GetText(), context)
+    local context = expressive and (RP.CaptureContext() or "") or ""
+    local wire, err = RP.Request(source:GetText(), expressive, context)
     if not wire then status:SetText(err); return end
     preparedSource = RP.Trim(source:GetText())
+    preparedExpressive = expressive
     preview:SetText("")
     copied = false
     request:SetText(wire)
@@ -165,11 +183,12 @@ button("改写", 20, -166, 110, function()
     status:SetText("请 Ctrl+C；模型完成后会自动更新剪贴板并发出叮声。")
 end)
 button("放入聊天框（不发送）", 20, -350, 225, function()
-    if not preparedSource or RP.Trim(source:GetText()) ~= preparedSource then
+    if not copied or not preparedSource or preparedExpressive ~= expressive
+        or RP.Trim(source:GetText()) ~= preparedSource then
         status:SetText("请先改写、复制请求并粘贴对应的结果。")
         return
     end
-    local text, err = RP.CheckResult(preview:GetText())
+    local text, err = RP.CheckResult(preview:GetText(), expressive)
     if not text then status:SetText(err); return end
     if type(RP.HandoffToCurrentChat) ~= "function" then
         status:SetText("请手动重启游戏以加载全部插件文件，也可在原生聊天框手动粘贴。")
@@ -201,7 +220,7 @@ SlashCmdList.FOREVERRP = function(command)
     if command == "status" then
         local version, build, _, interface = GetBuildInfo()
         status:SetText("ForeverRP " .. RP.version .. " | WoW " .. version .. " (" .. build
-            .. ") | Interface " .. interface .. " | 模式在 Windows 设置")
+            .. ") | Interface " .. interface .. " | " .. (expressive and "发挥模式" or "正常模式"))
     else
         source:SetFocus()
     end

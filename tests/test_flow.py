@@ -156,6 +156,37 @@ class FlowTests(unittest.TestCase):
         self.assertEqual(args[0], '缺1奶')
         self.assertEqual(args[4], context)
 
+    def test_game_checkbox_overrides_desktop_and_applies_context_settings(self):
+        self.app.expressive.set(False)
+        self.app.context.set('Windows补充')
+        self.app.clipboard.copy(make_request('缺1奶', 'expressive', '地点：西部荒野'))
+        self.app.poll()
+        args = self.app.pool.calls[-1][0]
+        self.assertEqual((args[3], args[4]), ('expressive', 'Windows补充\n地点：西部荒野'))
+        self.app.config = Config(include_game_context=False)
+        self.app.clipboard.copy(make_request('缺1奶', 'expressive', '地点：西部荒野'))
+        self.app.poll()
+        self.assertEqual(self.app.pool.calls[-1][0][4], 'Windows补充')
+        self.app.expressive.set(True)
+        def forbidden(*args): raise AssertionError('Game Normal must not read Windows notes')
+        self.app.context.get = forbidden
+        self.app.clipboard.copy(make_request('缺1奶', 'normal'))
+        self.app.poll()
+        self.assertEqual(self.app.pool.calls[-1][0][3:5], ('normal', ''))
+
+    def test_game_expressive_context_edits_invalidate_even_when_desktop_is_normal(self):
+        self.app.expressive.set(False)
+        self.app.clipboard.copy(make_request('先杀奶', 'expressive', '地点：死亡矿井'))
+        self.app.poll()
+        future = self.app.pool.calls[-1][1]
+        original = self.app.clipboard.text
+        self.app.context.edit_modified(True)
+        self.app.context_changed()
+        future.set_result(Rewrite('expressive', 'Healer FIRST!'))
+        self.app.poll()
+        self.assertEqual(self.app.clipboard.text, original)
+        self.assertEqual(self.app.root.bells, 0)
+
     def test_context_edit_invalidates_expressive_inflight_result(self):
         self.app.expressive.set(True)
         self.app.clipboard.copy(make_request('先杀奶', 'expressive', '地点：死亡矿井'))

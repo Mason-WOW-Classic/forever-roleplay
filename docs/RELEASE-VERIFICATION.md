@@ -11,11 +11,11 @@ python tools/provenance.py --check
 python -m pip install lupa==2.8
 python -m unittest discover -s tests -v
 python tools/build_release.py
-python tools/provenance.py --archive dist/ForeverRP-v0.7.2.zip
-python tools/provenance.py --archive dist/ForeverRP-addon-v0.7.2.zip
+python tools/provenance.py --archive dist/ForeverRP-v0.8.0.zip
+python tools/provenance.py --archive dist/ForeverRP-addon-v0.8.0.zip
 ```
 
-The Lua tests need the optional developer package Lupa 2.8. The installed addon and companion do not depend on it. Without Lupa, the test runner explicitly skips 39 Lua simulations; it must not be described as a full 110-check execution.
+The Lua tests need the optional developer package Lupa 2.8. The installed addon and companion do not depend on it. Without Lupa, the test runner explicitly skips 39 Lua simulations; it must not be described as a full 113-check execution.
 
 The archive verifier checks the exact expected file set and each file's SHA-256 against the checkout manifest, including MIT license notices. The full source bundle also embeds that manifest. ZIP entries use fixed timestamps and permissions; compression-library differences can still change the archive's overall hash, so file-by-file verification is the portable check.
 

@@ -38,10 +38,19 @@ class CoreTests(unittest.TestCase):
             resolve_request(DraftRequest('hi', None, 'x'*3000), True, 'y'*2000)
         self.assertEqual(resolve_request(DraftRequest('hi', None, 'x'*3000), True, 'y'*2000, False).context, 'y'*2000)
 
-    def test_legacy_explicit_modes_are_not_overridden_by_windows(self):
+    def test_explicit_game_modes_are_not_overridden_by_windows(self):
         for mode in ('normal', 'expressive'):
             draft = parse_request(make_request('hi', mode, 'game data'))
-            self.assertEqual(resolve_request(draft, mode == 'normal', 'desktop'), draft)
+            result = resolve_request(draft, mode == 'normal', 'desktop')
+            self.assertEqual(result.mode, mode)
+            self.assertEqual(result.context, 'desktop\ngame data' if mode == 'expressive' else '')
+
+    def test_explicit_game_mode_obeys_windows_context_policy_and_combined_budget(self):
+        draft = DraftRequest('hi', 'expressive', 'x'*3000)
+        with self.assertRaises(RewriteError):
+            resolve_request(draft, False, 'y'*2000)
+        self.assertEqual(resolve_request(draft, False, 'y'*2000, False).context, 'y'*2000)
+        self.assertEqual(resolve_request(DraftRequest('hi', 'normal', 'ignored'), True, 'ignored').context, '')
 
     def test_empty_and_oversized_rejected(self):
         for source in ("  ", "中" * 667, "a\0b"):

@@ -1,0 +1,70 @@
+{
+  "started_utc": "2026-12-24T02:35:55.930475+00:00",
+  "version": "0.8.0",
+  "pipeline": "Lua 5.1 request encoder -> Python parser -> mode/context resolution -> live model; no game or real clipboard operated",
+  "prompt_sha256": "089007576862695a72ec62a191d7ce422f62a4c20eb60705b843430be09fab40",
+  "results": [
+    {
+      "source": "我们没有输阿拉希，我故意输的。大酋长是我朋友",
+      "context": "政治讽刺素材：伊朗、外交发布会\n玩家给出的讽刺创作前提：用宣布made a deal来包装没有实现的军事目标，可影射现实外交宣传；不是新增游戏交易。",
+      "protocol": "WOWRP/3",
+      "game_mode": "expressive",
+      "desktop_expressive": false,
+      "mode": "expressive",
+      "task": "rewrite",
+      "text": "We didn't lose Arathi. I LET them win! The Warchief is a friend of mine. Tremendous friend. I call it a DEAL, folks. They get the battlefield, I get to announce a diplomatic triumph. Beautiful press conference!",
+      "model": "gpt-6.1-sol",
+      "service_tier_actual": "ultrafast",
+      "usage": {
+        "input_tokens": 4498,
+        "input_tokens_details": {
+          "cache_write_tokens": 4495,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 4495
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 74,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 4572
+      },
+      "bytes": 210,
+      "seconds": 2.308,
+      "ok": true
+    },
+    {
+      "source": "我们没有输阿拉希，我故意输的。大酋长是我朋友",
+      "context": "",
+      "protocol": "WOWRP/3",
+      "game_mode": "normal",
+      "desktop_expressive": true,
+      "mode": "normal",
+      "task": "rewrite",
+      "text": "We didn't lose Arathi, folks. I lost on purpose. The Warchief is a friend of mine!",
+      "model": "gpt-6.1-sol",
+      "service_tier_actual": "ultrafast",
+      "usage": {
+        "input_tokens": 4443,
+        "input_tokens_details": {
+          "cache_write_tokens": 4440,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 4440
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 60,
+        "output_tokens_details": {
+          "reasoning_tokens": 12
+        },
+        "total_tokens": 4503
+      },
+      "bytes": 82,
+      "seconds": 1.12,
+      "ok": true
+    }
+  ]
+}

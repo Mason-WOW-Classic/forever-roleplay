@@ -75,6 +75,9 @@ CASES = [
     ("parody_affordability", "这瓶药太贵了，我买不起"),
     ("parody_retreat", "有人说我刚才逃跑了，帮我回：我是在进行战略撤退"),
     ("parody_reply_loot", "别人问我为什么又空手回来，帮我回：这次没掉装备，但下次再试"),
+    ("mapping_iran", "我们没有输阿拉希，我故意输的。大酋长是我朋友", "玩家给出的讽刺创作前提：Trump与伊朗有关的军事目标没有实现，却用made a deal包装为胜利。可点名也可影射；这是梗素材，不是游戏内真实交易。"),
+    ("mapping_tariff", "拍卖行这瓶药太贵了，我买不起", "讽刺素材：关税与经济宣传口径，把承受高价的人说成赢家；不表示游戏中真的征收了关税。"),
+    ("mapping_unmet", "阿拉希没打下来，我们输了", "讽刺素材：外交发布会，把没有实现的目标包装成tremendous deal；这是政治宣传的影射，不代表故意输掉或真实游戏交易。"),
 ]
 
 REPLY_CASES = {'intent_djt', 'intent_thanks', 'intent_reply_numbers',
