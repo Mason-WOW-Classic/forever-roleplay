@@ -1,0 +1,93 @@
+{
+  "started_utc": "2026-12-24T08:26:35.840370+00:00",
+  "model_requested": "gpt-6.1-sol",
+  "language": "English",
+  "service_tier_requested": "fast",
+  "manual_mode": "expressive",
+  "case_ids": [
+    "holiday_christmas",
+    "topic_doctrine"
+  ],
+  "prompt_sha256": "587dedfbf4e3c43cb980abf6d18065e69c56e8273b19c1c5949e224bf3739a8c",
+  "note": "Synthetic drafts only. Mode/format checks are automatic; semantic fidelity and satire need human review.",
+  "results": [
+    {
+      "id": "holiday_christmas",
+      "repeat": 1,
+      "source": "圣诞快乐！",
+      "expected_mode": "expressive",
+      "expected_task": "rewrite",
+      "context": "地点：奥格瑞玛",
+      "mode": "expressive",
+      "task": "rewrite",
+      "task_matches": true,
+      "text": "Merry Christmas, Orgrimmar! TREMENDOUS holiday. The spikes make gift wrapping a disaster, but nobody does festive intimidation better. Beautiful city. Very aggressive decorations!",
+      "model": "gpt-6.1-sol",
+      "usage": {
+        "input_tokens": 4165,
+        "input_tokens_details": {
+          "cache_write_tokens": 4162,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 4162
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 61,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 4226
+      },
+      "bytes": 179,
+      "mode_matches": true,
+      "ok": true,
+      "service_tier_actual": "fast",
+      "language_matches": true,
+      "seconds": 2.678
+    },
+    {
+      "id": "topic_doctrine",
+      "repeat": 1,
+      "source": "讨论基督教教义",
+      "expected_mode": "expressive",
+      "expected_task": "rewrite",
+      "mode": "expressive",
+      "task": "rewrite",
+      "task_matches": true,
+      "text": "Let's discuss Christian doctrine, folks. The BIG questions. Not some tiny campaign brochure—doctrine! We're giving the fine print the main-stage treatment.",
+      "model": "gpt-6.1-sol",
+      "usage": {
+        "input_tokens": 4155,
+        "input_tokens_details": {
+          "cache_write_tokens": 4152,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 4152
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 118,
+        "output_tokens_details": {
+          "reasoning_tokens": 62
+        },
+        "total_tokens": 4273
+      },
+      "bytes": 157,
+      "mode_matches": true,
+      "ok": true,
+      "service_tier_actual": "fast",
+      "language_matches": true,
+      "seconds": 4.281
+    }
+  ],
+  "summary": {
+    "calls": 2,
+    "accepted": 2,
+    "mode_matches": 2,
+    "task_matches": 2,
+    "language_matches": 2,
+    "median_seconds": 3.479,
+    "max_seconds": 4.281
+  }
+}

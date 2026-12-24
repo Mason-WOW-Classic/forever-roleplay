@@ -1,5 +1,7 @@
 # v0.9.0: Ctrl+C submission, no Rewrite button or popup
 
+> Current v0.9.1 removes the project topic blacklist and blank-on-topic prompt rules; the player reviews drafts before sending. Earlier boundary checks/results below are historical. Failed current worker requests now restore the unrewritten source only when the clipboard still matches. See [current content review and recovery](CONTENT-REVIEW.md).
+
 In the game panel, type in Original and press **Ctrl+C**. The addon prepares the full marked request in that same edit box for the player's native copy, then restores the original and focuses Preview after C is released. There is no Rewrite button, temporary popup or separate request field. Wait for the custom completion ding and press **Ctrl+V** in Preview. The player reviews and sends manually. The game Expressive checkbox remains default-on and controls the explicit mode.
 
 This does not add automatic game preview population: the player accepted retaining Ctrl+V. The Windows recent-result field updates automatically; an addon-side clipboard read or external simulated paste was not introduced. Ctrl+C in Preview remains an ordinary copy, rather than submitting another request.

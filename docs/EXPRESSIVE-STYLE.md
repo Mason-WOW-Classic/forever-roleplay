@@ -1,5 +1,7 @@
 # 发挥风格规则及测试 — 2026-10-28
 
+> Current v0.9.1 removes the project topic blacklist and blank-on-topic prompt rules; the player reviews drafts before sending. Earlier boundary checks/results below are historical. Failed current worker requests now restore the unrewritten source only when the clipboard still matches. See [current content review and recovery](CONTENT-REVIEW.md).
+
 > 当前 v0.8.0：发挥开关已移回游戏内，默认开启；允许现实政治事件的相关影射，不限预设梗菜单。其余模型、语言和背景设置仍在 Windows。见 [当前规则与验证](IN-GAME-MODE.md)。后续旧版本的默认正常、Windows 全局开关等描述均为历史记录。
 
 > 当前 v0.7.2 已将“一个短包袱”改为“围绕一个笑点展开多句荒诞辩解与夸张吹嘘”。原文已有的故意让步、虚构交情或嘴硬借口可顺势演下去；人数、时间、能力承诺等实际信息仍受约束。见 [新恶搞策略与 15 条真实样例](PARODY-VOICE.md)。下方规则与测试保留为历史记录。

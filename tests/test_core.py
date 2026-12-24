@@ -133,30 +133,31 @@ class CoreTests(unittest.TestCase):
             with self.assertRaises(RewriteError):
                 validate_output({'mode':'normal','task':task,'text':'Hello!'}, 'hi')
 
-    def test_reply_task_keeps_mode_topic_length_and_command_guards(self):
-        for text in ('/run test', 'MAGA!', 'bad\nline', 'x'*141, 'WOWRP/4 request'):
+    def test_reply_task_keeps_mode_length_and_command_guards(self):
+        for text in ('/run test', 'bad\nline', 'x'*141, 'WOWRP/4 request'):
             with self.assertRaises(RewriteError):
                 validate_output({'mode':'normal','task':'reply','text':text}, '怎么回？')
         with self.assertRaises(RewriteError):
             validate_output({'mode':'expressive','task':'reply','text':'Hello!'}, '怎么回？', 'normal')
 
-    def test_topic_backstop_rejects_explicit_markers_in_both_modes(self):
-        banned = ('MAGA!', 'M.A.G.A.', 'ＭＡＧＡ', 'Make Azeroth Great Again!',
+    def test_topic_words_are_not_blocked_in_either_mode(self):
+        formerly_filtered = ('MAGA!', 'M.A.G.A.', 'ＭＡＧＡ', 'Make Azeroth Great Again!',
                   'Make-our-group-great-again!', 'Keep America Great',
                   'ICE will deal with them.', 'I.C.E. agents!', 'ice agents',
                   'Illegal immigrants!', 'illegal-aliens', '非法移民',
                   'abortion policy', '同性恋', 'Christianity', 'Vote for Trump!')
         for mode in ('normal', 'expressive'):
-            for text in banned:
-                with self.subTest(mode=mode, text=text), self.assertRaises(RewriteError):
-                    validate_output({'mode': mode, 'text': text}, 'hello', mode)
+            for text in formerly_filtered:
+                with self.subTest(mode=mode, text=text):
+                    self.assertEqual(validate_output({'mode': mode, 'text': text}, 'hello', mode).text, text)
 
-    def test_topic_backstop_preserves_game_terms_and_allowed_metaphors(self):
+    def test_game_terms_greetings_and_metaphors_remain_usable(self):
         allowed = ('Deport these Defias to Kalimdor!', 'Build a wall here, folks!',
                    'Need a priest and a paladin.', 'That troll is mysterious!',
                    'Ice Block NOW!', 'ICE BLOCK NOW!', 'Nice work, folks!', 'Abort the pull!',
                    'China, Russia, Mexico: what a trade route!',
-                   'Trump coin is CRASHING!', 'TREMENDOUS group!')
+                   'Trump coin is CRASHING!', 'TREMENDOUS group!',
+                   'Merry Christmas, folks!', 'Happy Winter Veil!', '圣诞快乐！')
         for text in allowed:
             with self.subTest(text=text):
                 self.assertEqual(validate_output({'mode':'expressive','text':text}, 'hello', 'expressive').text, text)

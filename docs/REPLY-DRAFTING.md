@@ -1,5 +1,7 @@
 # v0.7.1: direct drafts and reply requests
 
+> Current v0.9.1 removes the project topic blacklist and blank-on-topic prompt rules; the player reviews drafts before sending. Earlier boundary checks/results below are historical. Failed current worker requests now restore the unrewritten source only when the clipboard still matches. See [current content review and recovery](CONTENT-REVIEW.md).
+
 > Current v0.8.0 retains rewrite/reply intent detection; the default-on style checkbox is now in game. See [current mode and political mapping](IN-GAME-MODE.md). The results and hash below remain historical.
 
 The intent rules below still apply in v0.7.2. Its stronger Expressive voice and new evaluation are documented in [comic voice rules](PARODY-VOICE.md); the results and prompt hash below describe v0.7.1.

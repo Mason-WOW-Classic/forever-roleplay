@@ -1,5 +1,7 @@
 # v0.7.2: develop the comic premise
 
+> Current v0.9.1 removes the project topic blacklist and blank-on-topic prompt rules; the player reviews drafts before sending. Earlier boundary checks/results below are historical. Failed current worker requests now restore the unrewritten source only when the clipboard still matches. See [current content review and recovery](CONTENT-REVIEW.md).
+
 > Current v0.8.0 retains comic escalation, explicitly opens real-world political mapping and moves the default-on Expressive checkbox into the game. See [current behavior and final-prompt results](IN-GAME-MODE.md). Rules/results and the Windows-only update note below describe v0.7.2.
 
 Expressive now aims for a miniature Trump parody performance, instead of a literal translation decorated with “folks” and “TREMENDOUS.” The old “one short punchline” instruction and blanket credit-taking prohibition suppressed comic development. The new prompt permits several short sentences developing one connected premise: denial, shameless spin, absurd self-justification, exaggerated compliments and a swaggering closer. Three to six short sentences are an option, not a quota. All output remains one physical line within 255 UTF-8 bytes; Normal stays concise within 140 bytes.

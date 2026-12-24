@@ -105,13 +105,53 @@ class FlowTests(unittest.TestCase):
         self.app.poll()
         self.assertEqual(self.app.clipboard.text, original)
 
-    def test_provider_failure_preserves_request(self):
+    def test_provider_failure_restores_plain_original_instead_of_request_json(self):
         future = self.copy_request()
         original = self.app.clipboard.text
         future.set_exception(RewriteError("test provider error"))
         self.app.poll()
-        self.assertEqual(self.app.clipboard.text, original)
+        self.assertNotEqual(self.app.clipboard.text, original)
+        self.assertEqual(self.app.clipboard.text, '先杀奶')
         self.assertIn("test provider error", self.app.status.value)
+        self.assertIn('未改写', self.app.status.value)
+        sequence = self.app.last_sequence
+        self.app.poll()
+        self.assertEqual(self.app.last_sequence, sequence)
+        self.assertEqual(len(self.app.pool.calls), 1)
+
+    def test_failed_request_never_overwrites_a_newer_copy_even_during_final_restore(self):
+        future = self.copy_request()
+        future.set_exception(RewriteError('Empty result'))
+        original_replace = self.app.clipboard.replace_if_unchanged
+        def raced(seq, expected, text):
+            self.app.clipboard.copy('new clipboard content')
+            return original_replace(seq, expected, text)
+        self.app.clipboard.replace_if_unchanged = raced
+        self.app.poll()
+        self.assertEqual(self.app.clipboard.text, 'new clipboard content')
+        self.assertIn('剪贴板未改动', self.app.status.value)
+
+    def test_empty_model_result_restores_original_and_only_emits_error_signal(self):
+        self.app.clipboard.copy(make_request('圣诞快乐！', 'expressive'))
+        self.app.poll()
+        def unexpected_success(): raise AssertionError('Failure must never play completion ding')
+        self.app.notify_complete = unexpected_success
+        self.app.pool.calls[-1][1].set_exception(RewriteError('模型返回了空文本'))
+        self.app.poll()
+        self.assertEqual(self.app.clipboard.text, '圣诞快乐！')
+        self.assertIn('改写失败', self.app.status.value)
+        self.assertEqual(self.app.root.bells, 1)
+
+    def test_failure_to_restore_clipboard_keeps_polling_and_reports_model_error(self):
+        future = self.copy_request()
+        original = self.app.clipboard.text
+        future.set_exception(RewriteError('Empty result'))
+        def busy(*args): raise ClipboardBusy('busy')
+        self.app.clipboard.replace_if_unchanged = busy
+        self.app.poll()
+        self.assertEqual(self.app.clipboard.text, original)
+        self.assertIn('Empty result', self.app.status.value)
+        self.assertIn('剪贴板未改动', self.app.status.value)
 
     def test_atomic_final_check_prevents_last_moment_overwrite(self):
         future = self.copy_request()

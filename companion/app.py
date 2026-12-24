@@ -12,7 +12,7 @@ from . import __version__
 from .clipboard import ClipboardBusy, WindowsClipboard
 from .notification import play_completion
 from .core import (SOL_MODEL, OPENAI_BASE_URL, OPENAI_MODEL, ClipboardFlow, Config, RewriteError,
-                   load_api_key, make_desktop_request, resolve_request, rewrite)
+                   load_api_key, make_desktop_request, parse_request, resolve_request, rewrite)
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -284,12 +284,27 @@ class App:
                 except (OSError, RuntimeError):
                     self.status.set(self.status.get() + " 完成提示音不可用，请查看结果。")
             except (RewriteError, OSError) as exc:
-                self.status.set(str(exc))
-                self.root.bell()
+                self.failed_request(str(exc), sequence, wire)
             except Exception:
                 # Do not show raw HTTP bodies, keys or source text in diagnostics.
-                self.status.set("处理失败；原文已保留，请检查配置后重新复制。")
+                self.failed_request("处理失败，请检查配置后重新复制。", sequence, wire)
         self.root.after(100, self.poll)
+
+    def failed_request(self, message, sequence, wire):
+        suffix = "剪贴板未改动，请查看助手设置。"
+        try:
+            draft = parse_request(wire)
+            if draft is not None:
+                new_sequence = self.clipboard.replace_if_unchanged(sequence, wire, draft.text)
+                if new_sequence is not None:
+                    self.last_sequence = new_sequence
+                    suffix = "剪贴板已恢复原文（未改写），请重试。"
+                else:
+                    suffix = "你已复制其他内容，剪贴板未改动。"
+        except (RewriteError, OSError):
+            pass
+        self.status.set("改写失败：" + message + " " + suffix)
+        self.root.bell()  # Error only; the dedicated ding is reserved for success.
 
     def close(self):
         self.closed = True

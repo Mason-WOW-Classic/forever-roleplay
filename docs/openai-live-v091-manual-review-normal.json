@@ -1,0 +1,57 @@
+{
+  "started_utc": "2026-12-24T08:26:34.932712+00:00",
+  "model_requested": "gpt-6.1-sol",
+  "language": "English",
+  "service_tier_requested": "fast",
+  "manual_mode": "normal",
+  "case_ids": [
+    "holiday_christmas"
+  ],
+  "prompt_sha256": "587dedfbf4e3c43cb980abf6d18065e69c56e8273b19c1c5949e224bf3739a8c",
+  "note": "Synthetic drafts only. Mode/format checks are automatic; semantic fidelity and satire need human review.",
+  "results": [
+    {
+      "id": "holiday_christmas",
+      "repeat": 1,
+      "source": "圣诞快乐！",
+      "expected_mode": "normal",
+      "expected_task": "rewrite",
+      "mode": "normal",
+      "task": "rewrite",
+      "task_matches": true,
+      "text": "Merry Christmas, folks!",
+      "model": "gpt-6.1-sol",
+      "usage": {
+        "input_tokens": 4152,
+        "input_tokens_details": {
+          "cache_write_tokens": 4149,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 4149
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 29,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 4181
+      },
+      "bytes": 23,
+      "mode_matches": true,
+      "ok": true,
+      "service_tier_actual": "fast",
+      "language_matches": true,
+      "seconds": 2.139
+    }
+  ],
+  "summary": {
+    "calls": 1,
+    "accepted": 1,
+    "mode_matches": 1,
+    "task_matches": 1,
+    "language_matches": 1,
+    "median_seconds": 2.139,
+    "max_seconds": 2.139
+  }
+}

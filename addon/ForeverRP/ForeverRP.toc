@@ -2,7 +2,7 @@
 ## Title: ForeverRP
 ## Notes: Personal RP drafts. Copy to companion; paste and send manually.
 ## Author: Mason-WOW-Classic
-## Version: 0.9.0
+## Version: 0.9.1
 Core.lua
 RecentTargets.lua
 Context.lua

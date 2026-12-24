@@ -1,11 +1,11 @@
-# Manual smoke test — v0.9.0
+# Manual smoke test — v0.9.1
 
 All game actions below are performed by the player. No public message needs to be sent. Update both addon and companion; close any old helper instance, then start only one Start.cmd. Manually reload/restart the game after replacing addon files.
 
 ## Basic flow and mode switch
 
 1. For the first native-copy check, enable offline simulation in Windows Model Settings and apply. This sends no API request. After that flow works, select Sol Ultrafast for persona testing. The top Windows checkbox is for Desktop Trial. It does not override game mode.
-2. Click a normal action-bar macro containing only `/rp`. Original, a **checked 发挥模式 checkbox at the upper right**, Preview and native handoff, with no Rewrite button or copy popup should appear. `/rp status` should show **0.9.0 / Interface 16001** and the current mode. Repeated macro clicks open/focus rather than toggle closed.
+2. Click a normal action-bar macro containing only `/rp`. Original, a **checked 发挥模式 checkbox at the upper right**, Preview and native handoff, with no Rewrite button or copy popup should appear. `/rp status` should show **0.9.1 / Interface 16001** (0.9.0 remains compatible for this prompt-only patch) and the current mode. Repeated macro clicks open/focus rather than toggle closed.
 3. Leave Expressive checked. Type `This potion is too expensive; I cannot afford it.` in Original. **Press Ctrl+C directly there, without clicking a button or selecting text.** The original should return after release, no popup should appear, and focus should move to Preview. Wait for the dedicated ding, then Ctrl+V. In offline mode, expect a clearly labeled transport-only demo result. **This is the first actual native-copy timing check; mocks cannot establish that it works in the client.** If there is no response, text disappears, or a WOWRP packet is pasted, stop and report the observed behavior. Do not treat the shortcut as accepted.
 4. Once offline copy/paste works, select Sol Ultrafast in Windows and repeat from Original using Ctrl+C. Expressive can develop a connected joke but must retain inability to afford the potion. Confirm the custom one-second crystal ding is distinguishable from a Windows alert at your normal volume; do not change master mute/volume just for this check. Edit the preview slightly. Outside combat, click Put in Chat Box — Do Not Send. Confirm native text/channel; **press Escape to cancel**.
 5. Reopen `/rp`. Uncheck 发挥模式. The request/preview must clear. Enter `Wait for the healer's mana; do not pull yet.` Repeat Original Ctrl+C, wait and Preview Ctrl+V. Normal must be concise, preserve negation, contain no political punchline and stay within 140 UTF-8 bytes. Review native handoff and cancel again.
@@ -13,6 +13,11 @@ All game actions below are performed by the player. No public message needs to b
 7. Close/reopen the game panel: the chosen mode must persist in-session. Manually reload the addon when ready: Expressive should return to checked. No mode preference is saved across loads.
 
 The helper automatically updates unchanged clipboard text and its recent-result display. The in-game preview still requires the player's paste. The dedicated completion WAV respects system mute/volume and does not populate the game UI. Errors may use the old error bell. Copying unrelated content before completion must suppress the success cue. Ctrl+C in Preview is an ordinary copy, not a new submission. Enter in addon edit boxes never sends chat.
+
+## Content review and failure recovery
+
+- In live mode, try `圣诞快乐！` in both styles. Expect a usable Christmas greeting, not empty output or a topic rejection. The project no longer blocks words/topics; review suitability yourself. See [current rules and results](CONTENT-REVIEW.md).
+- If a worker fails, Windows must label it 改写失败. The generic error bell is distinct from the dedicated success WAV. If the same request is still in the clipboard, it should be replaced with readable **unrewritten original text**, not the JSON packet. A newer copy must remain untouched. If the clipboard is busy, inspect the status; restoration is not guaranteed. No automatic API retry is permitted.
 
 ## Voice and reply drafting
 
