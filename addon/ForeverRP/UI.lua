@@ -95,23 +95,31 @@ end
 
 label("原文（Ctrl+C 开始改写）", -42)
 local expressive = true
+local includeEnvironment = true
 local mode = CreateFrame("CheckButton", "ForeverRPExpressive", frame, "UICheckButtonTemplate")
 mode:SetSize(24, 24)
-mode:SetPoint("TOPLEFT", 390, -34)
+mode:SetPoint("TOPLEFT", 260, -34)
 mode:SetChecked(true)
 local modeLabel = mode:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
 modeLabel:SetPoint("LEFT", mode, "RIGHT", 2, 0)
 modeLabel:SetText("发挥模式")
+local environment = CreateFrame("CheckButton", "ForeverRPIncludeContext", frame, "UICheckButtonTemplate")
+environment:SetSize(24, 24)
+environment:SetPoint("TOPLEFT", 370, -34)
+environment:SetChecked(true)
+local environmentLabel = environment:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+environmentLabel:SetPoint("LEFT", environment, "RIGHT", 2, 0)
+environmentLabel:SetText("引用环境数据")
 local source = edit(-66, 90)
 label("预览（听到叮声后 Ctrl+V，可编辑）", -212)
 local preview = edit(-236, 100)
-local status = label("默认发挥；取消上方勾选为正常。模型和背景补充在 Windows 设置。", -415)
+local status = label("默认发挥并引用环境；两个开关可独立切换。模型设置在 Windows。", -415)
 status:SetTextColor(0.45, 0.85, 1)
 
 -- Stage the marked request in this same edit box for the player's native
 -- Ctrl+C. Never call CopyToClipboard or synthesize input. Native copy timing
 -- must still be checked manually in the released client.
-local preparedSource, preparedExpressive
+local preparedSource, preparedExpressive, preparedEnvironment
 local copied = false
 local stage
 local internalChange = false
@@ -134,6 +142,7 @@ local function invalidate()
     restoreStage()
     preparedSource = nil
     preparedExpressive = nil
+    preparedEnvironment = nil
     copied = false
     preview:SetText("")
 end
@@ -143,6 +152,12 @@ mode:SetScript("OnClick", function(self)
     invalidate()
     status:SetText((expressive and "已开启发挥模式。" or "已切换正常模式。")
         .. "请在原文框重新按 Ctrl+C；不要粘贴旧结果。")
+end)
+environment:SetScript("OnClick", function(self)
+    includeEnvironment = self:GetChecked() == true
+    invalidate()
+    status:SetText((includeEnvironment and "已开启引用环境数据。" or "已关闭引用环境数据，不附带环境背景。")
+        .. "请在原文框重新按 Ctrl+C。")
 end)
 source:SetScript("OnTextChanged", function()
     if internalChange then return end
@@ -158,12 +173,13 @@ source:SetScript("OnKeyDown", function(self, key)
     if stage then return end -- Do not restage a held/repeated C key.
     local original = self:GetText()
     RP.RefreshTargetZone(false)
-    local context = expressive and (RP.CaptureContext() or "") or ""
-    local wire, err = RP.Request(original, expressive, context)
+    local context = expressive and includeEnvironment and (RP.CaptureContext() or "") or ""
+    local wire, err = RP.Request(original, expressive, context, includeEnvironment)
     if not wire then status:SetText(err); return end
     invalidate()
     preparedSource = RP.Trim(original)
     preparedExpressive = expressive
+    preparedEnvironment = includeEnvironment
     stage = {original = original, wire = wire}
     setSource(wire)
     self:HighlightText()
@@ -175,7 +191,7 @@ source:SetScript("OnKeyUp", function(_, key)
     local function finishCopy()
         if stage ~= current then return end
         restoreStage()
-        if not preparedSource or preparedExpressive ~= expressive
+        if not preparedSource or preparedExpressive ~= expressive or preparedEnvironment ~= includeEnvironment
             or RP.Trim(source:GetText()) ~= preparedSource then
             invalidate()
             return
@@ -211,7 +227,7 @@ end)
 label("原文框直接 Ctrl+C 改写 → 等专用叮声 → 下方 Ctrl+V。", -174)
 
 button("放入聊天框（不发送）", 20, -350, 225, function()
-    if not copied or not preparedSource or preparedExpressive ~= expressive
+    if not copied or not preparedSource or preparedExpressive ~= expressive or preparedEnvironment ~= includeEnvironment
         or RP.Trim(source:GetText()) ~= preparedSource then
         status:SetText("请先在原文框 Ctrl+C，再粘贴对应的改写结果。")
         return
@@ -247,7 +263,8 @@ SlashCmdList.FOREVERRP = function(command)
     if command == "status" then
         local version, build, _, interface = GetBuildInfo()
         status:SetText("ForeverRP " .. RP.version .. " | WoW " .. version .. " (" .. build
-            .. ") | Interface " .. interface .. " | " .. (expressive and "发挥模式" or "正常模式"))
+            .. ") | Interface " .. interface .. " | " .. (expressive and "发挥模式" or "正常模式")
+            .. " | " .. (includeEnvironment and "引用环境" or "不引用环境"))
     else
         source:SetFocus()
     end

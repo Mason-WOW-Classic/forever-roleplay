@@ -240,7 +240,7 @@ class App:
                 if request:
                     generation, draft = request
                     expressive = draft.mode == "expressive" if draft.mode is not None else self.expressive.get()
-                    context = self.context.get("1.0", "end-1c") if expressive else ""
+                    context = self.context.get("1.0", "end-1c") if expressive and draft.include_context else ""
                     draft = resolve_request(draft, expressive, context, self.config.include_game_context)
                     self.status.set("正在改写… 可以继续游戏；再次复制其他内容会使本次结果失效。")
                     if self.future:

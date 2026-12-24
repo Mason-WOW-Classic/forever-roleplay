@@ -6,7 +6,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from companion.core import (NORMAL_BYTES, ClipboardFlow, Config, DraftRequest, PREFIX, RewriteError,
                             make_request, make_desktop_request, parse_request, resolve_request, rewrite, validate_output,
-                            DESKTOP_PREFIX)
+                            DESKTOP_PREFIX, GAME_PREFIX, make_game_request)
 
 
 class CoreTests(unittest.TestCase):
@@ -14,7 +14,7 @@ class CoreTests(unittest.TestCase):
         self.assertEqual(parse_request(make_request("找一坦一奶").replace("\n", "\r\n")), DraftRequest("找一坦一奶", "normal"))
 
     def test_only_explicit_requests(self):
-        for text in ("password", "先杀奶", "WOWRP/5\nReal DonaldTrump\nhello", "WOWRP/1\nOther\nhello"):
+        for text in ("password", "先杀奶", "WOWRP/6\nReal DonaldTrump\nhello", "WOWRP/1\nOther\nhello"):
             self.assertIsNone(parse_request(text))
 
     def test_v4_delegates_mode_to_windows_and_discards_context_in_normal(self):
@@ -24,6 +24,28 @@ class CoreTests(unittest.TestCase):
         self.assertEqual(resolve_request(draft, True, 'Windows补充'),
                          DraftRequest('缺1奶', 'expressive', 'Windows补充\n地点：死亡矿井'))
         self.assertEqual(resolve_request(draft, True, 'Windows补充', False).context, 'Windows补充')
+
+    def test_v5_context_choice_roundtrips_and_disabled_context_cannot_be_backfilled(self):
+        draft = parse_request(make_game_request('缺1奶', 'expressive', '地点：西部荒野', False))
+        self.assertEqual(draft, DraftRequest('缺1奶', 'expressive', '', False))
+        self.assertEqual(resolve_request(draft, True, 'Windows背景'*1000, True), draft)
+        enabled = parse_request(make_game_request('缺1奶', 'expressive', '地点：西部荒野', True))
+        self.assertEqual(resolve_request(enabled, False, 'Windows补充').context, 'Windows补充\n地点：西部荒野')
+
+    def test_v5_rejects_missing_or_non_boolean_choice_and_drops_disabled_packet_context(self):
+        base = {'mode':'expressive','source':'hi','context':'unwanted scene','include_context':False}
+        draft = parse_request(GAME_PREFIX + json.dumps(base))
+        self.assertEqual(draft.context, '')
+        for value in (None, 0, 1, 'false', []):
+            with self.subTest(value=value), self.assertRaises(RewriteError):
+                parse_request(GAME_PREFIX + json.dumps(dict(base, include_context=value)))
+        del base['include_context']
+        with self.assertRaises(RewriteError):
+            parse_request(GAME_PREFIX + json.dumps(base))
+        with self.assertRaises(RewriteError):
+            make_game_request('hi', 'expressive', '', 'false')
+        with self.assertRaises(RewriteError):
+            parse_request(GAME_PREFIX + 'not json')
 
     def test_v4_rejects_embedded_mode_malformed_fields_and_invalid_unicode(self):
         for payload in ({'mode':'expressive','source':'hi','context':''}, {'source':'hi'},

@@ -1,8 +1,9 @@
 -- No chat events, networking, clipboard API, timers, saved drafts or send calls.
 local _, RP = ...
-RP.version = "0.9.1"
+RP.version = "0.10.0"
 RP.prefix = "WOWRP/3\nReal DonaldTrump\n"
 RP.desktopPrefix = "WOWRP/4\nReal DonaldTrump\n"
+RP.gamePrefix = "WOWRP/5\nReal DonaldTrump\n"
 
 -- Omit restricted values before inspecting, comparing or formatting them.
 function RP.PublicValue(fn, ...)
@@ -30,21 +31,25 @@ local function jsonString(text)
     end) .. '"'
 end
 
-local function encodeRequest(text, mode, context)
+local function encodeRequest(text, mode, context, includeContext)
     text = RP.Trim(text:gsub("\r\n", "\n"):gsub("\r", "\n"))
     if text == "" then return nil, "请先输入原句。" end
     if #text > 2000 then return nil, "原句超过 2000 字节，请缩短。" end
     if text:find("[%z\1-\8\11\12\14-\31]") then return nil, "原句包含不支持的控制字符。" end
-    context = mode ~= "normal" and RP.Trim(context or "") or ""
+    context = mode ~= "normal" and includeContext ~= false and RP.Trim(context or "") or ""
     if #context > 4000 then return nil, "背景超过 4000 字节，请缩短。" end
     if context:find("[%z\1-\8\11\12\14-\31]") then return nil, "背景包含不支持的控制字符。" end
     local body = '"source":' .. jsonString(text) .. ',"context":' .. jsonString(context) .. '}'
+    if mode and includeContext ~= nil then
+        return RP.gamePrefix .. '{"mode":' .. jsonString(mode) .. ',"include_context":'
+            .. (includeContext and "true" or "false") .. ',' .. body
+    end
     if mode then return RP.prefix .. '{"mode":' .. jsonString(mode) .. ',' .. body end
     return RP.desktopPrefix .. '{' .. body
 end
 
-function RP.Request(text, expressive, context)
-    return encodeRequest(text, expressive and "expressive" or "normal", context)
+function RP.Request(text, expressive, context, includeContext)
+    return encodeRequest(text, expressive and "expressive" or "normal", context, includeContext)
 end
 
 function RP.DesktopRequest(text, context)

@@ -1,6 +1,6 @@
-# ForeverRP v0.9.1
+# ForeverRP v0.10.0
 
-ForeverRP rewrites WoW chat and drafts replies in a satirical **Real DonaldTrump** voice. A small game window holds the original, a **default-on Expressive checkbox** and an editable preview; **Ctrl+C in Original submits a rewrite without a button or popup**. The Windows companion handles model, language and context settings. The player copies, pastes, reviews and sends manually.
+ForeverRP rewrites WoW chat and drafts replies in a satirical **Real DonaldTrump** voice. A small game window holds the original, **default-on Expressive and Reference Environment Data checkboxes** and an editable preview; **Ctrl+C in Original submits a rewrite without a button or popup**. The Windows companion handles model, language and context settings. The player copies, pastes, reviews and sends manually.
 
 Prepared for **Forever 1.60.1 / Interface 16001**, with local build metadata checked against **1.60.1.71619**. Offline tests and synthetic API calls pass; actual game loading, IME/input and chat acceptance still require the player's manual test. No game UI automation is used. MIT license; copyright Mason-WOW-Classic. This project has no Blizzard approval or compliance certification.
 
@@ -9,15 +9,15 @@ The UI uses Chinese labels. English descriptions below include those labels wher
 ## Game workflow and mode switch
 
 1. Start one copy of **Start.cmd** in Windows. Under **Model Settings (模型设置)**, configure the model or choose **Sol Ultrafast**. A clean installation starts in offline simulation, which checks transport without generating persona text.
-2. For the v0.9.1 prompt fix, restart the Windows companion; the v0.9.0 game addon remains compatible. For an older UI, update both halves. Reload/restart the game yourself after replacing addon files. Create an ordinary action-bar macro containing only `/rp`.
-3. Click the macro to open/focus the panel. The **Expressive Mode (发挥模式)** checkbox is beside Original, at the top right. It starts **checked each time the addon loads**. Uncheck it for Normal; check it again for Expressive. Closing/reopening the panel preserves the session's choice.
+2. Update both halves for v0.10.0: restart the Windows companion before loading the new addon. This release adds the game environment checkbox and a mode/context-choice request format. Reload/restart the game yourself after replacing addon files. Create an ordinary action-bar macro containing only `/rp`.
+3. Click the macro to open/focus the panel. The **Expressive Mode (发挥模式)** checkbox is beside Original, at the top right. It starts **checked each time the addon loads**. Uncheck it for Normal; check it again for Expressive. Beside it, **Reference Environment Data (引用环境数据)** also starts checked. Uncheck that control to omit all attached scene data, including Windows supplemental notes, without changing the voice mode. Closing/reopening preserves both choices for the session.
 4. Enter a draft or reply request in **Original (原文)** and press **Ctrl+C** there. No selection, Rewrite click or new window is needed. The request is staged in the same box for native copying; the original is then restored and focus moves to Preview. Native timing still needs your first manual offline test.
 5. Wait for the dedicated crystal-ding completion sound, then press **Ctrl+V** in **Preview (预览)**. The result is editable. If you paste a WOWRP request, processing has not completed or failed: inspect Windows status before trying again.
 6. Review the text. Outside combat, click **Put in Chat Box — Do Not Send (放入聊天框（不发送）)**. Check the current native channel and text, then press **Enter yourself**, or **Escape to cancel** during testing.
 
-Changing the game checkbox clears its prepared request and preview. Press Ctrl+C in Original to copy a fresh request; do not paste an old result after switching. The game cannot revoke a copied request already being processed or authenticate external clipboard text against a draft. The new copied request invalidates the old companion result.
+Changing either game checkbox clears the prepared request and preview. Press Ctrl+C in Original to copy a fresh request; do not paste an old result after switching. The game cannot revoke a copied request already being processed or authenticate external clipboard text against a draft. The new copied request invalidates the old companion result.
 
-**The game checkbox determines the game request's mode.** The Windows checkbox is labeled **Desktop Trial (桌面试用)** and does not override an explicitly supplied game mode. It also defaults to Expressive on startup. Other settings remain in Windows. Full current behavior and evidence: [Ctrl+C workflow and sound](docs/SHORTCUT-WORKFLOW.md), [in-game mode switch](docs/IN-GAME-MODE.md), [manual smoke test](docs/MANUAL-SMOKE-TEST.md).
+**The game checkbox determines the game request's mode.** The Windows checkbox is labeled **Desktop Trial (桌面试用)** and does not override an explicitly supplied game mode. It also defaults to Expressive on startup. Other settings remain in Windows. Full current behavior and evidence: [environment-data choice](docs/ENVIRONMENT-DATA.md), [Ctrl+C workflow and sound](docs/SHORTCUT-WORKFLOW.md), [in-game mode switch](docs/IN-GAME-MODE.md), [manual smoke test](docs/MANUAL-SMOKE-TEST.md).
 
 ## Voice, jokes and reply drafting
 
@@ -46,9 +46,11 @@ For a game-free trial, open **无游戏试用**, choose the desktop checkbox, en
 
 ## Expressive context
 
-Windows **Expressive Context (发挥背景)** holds optional notes and the saved game-context attachment preference. Notes remain in memory. In game Expressive mode, Ctrl+C snapshots readable location/subzone, party names/classes and the ten most recently selected distinct non-player names. Normal game mode does not capture/attach that scene snapshot; the helper excludes all context from Normal provider calls.
+The in-game **Reference Environment Data (引用环境数据)** checkbox controls whether any extra scene context is attached to a new request. It defaults on. When off, the addon skips snapshot capture and the companion skips both the game scene and Windows supplemental notes. Original message text is preserved, including any location the player typed explicitly.
 
-The helper combines Windows notes with the optional game snapshot for Expressive requests, regardless of the desktop trial checkbox. Disabling attachment excludes the game part from the model call, not from an already copied request. Combined context above 4,000 UTF-8 bytes is rejected before an API call rather than truncated. Changing notes or attachment policy invalidates pending helper results; copy a new request.
+Windows **Expressive Context (发挥背景)** holds optional notes and the saved game-context attachment preference. Notes remain in memory. In game Expressive mode with environment data enabled, Ctrl+C snapshots readable location/subzone, party names/classes and the ten most recently selected distinct non-player names. Normal game mode does not capture/attach that scene snapshot; the helper excludes all context from Normal provider calls.
+
+When the game environment checkbox is checked, the helper combines Windows notes with the optional game snapshot for Expressive requests, regardless of the desktop trial checkbox. Disabling attachment excludes the game part from the model call, not from an already copied request. Combined context above 4,000 UTF-8 bytes is rejected before an API call rather than truncated. Changing notes or attachment policy invalidates pending helper results; copy a new request.
 
 Recent names come only from manual target changes. Players, unknown identities and restricted/unreadable values are skipped. Retargeting moves a name to the front. Main-zone/world transitions clear the list; room changes preserve it. No GUIDs, combat logs, kills, automatic targeting or saved target history are used. Names do not prove hostility, a kill, current targets, player expertise or party roles. See [recent-target context](docs/RECENT-TARGETS.md).
 
@@ -61,17 +63,17 @@ python tools/install_addon.py --client "C:\Program Files (x86)\World of Warcraft
 python tools/install_addon.py --client "C:\Program Files (x86)\World of Warcraft\_forever_" --install
 ```
 
-The first command inspects only. The second checks source hashes, backs up managed files under dist/install-backups, preserves unrelated files and supports rollback. It never launches or controls the game. Manually reload/restart after replacement. v0.9 needs the updated addon for direct Ctrl+C and the updated companion (including companion/assets/complete.wav) for the dedicated completion effect. The game checkbox and explicit-mode context policy remain as in v0.8.
+The first command inspects only. The second checks source hashes, backs up managed files under dist/install-backups, preserves unrelated files and supports rollback. It never launches or controls the game. Manually reload/restart after replacement. v0.10 needs both the updated addon and companion to carry and honor the new environment choice. The dedicated completion effect still uses companion/assets/complete.wav.
 
-Game requests reuse the supported mode-bearing WOWRP/3 envelope:
+New game requests use a WOWRP/5 envelope carrying both voice mode and the environment choice:
 
 ```text
-WOWRP/3
+WOWRP/5
 Real DonaldTrump
-{"mode":"expressive","source":"This potion is far too expensive","context":"Location: Stormwind auction house"}
+{"mode":"expressive","include_context":false,"source":"This potion is far too expensive","context":""}
 ```
 
-Normal requests carry `"mode":"normal"` and empty context. Desktop trials and older v0.7 addons can still use mode-free WOWRP/4, whose fallback mode comes from the Windows desktop checkbox. v2 remains supported with explicit mode; v1 is rejected. There is no automatic incoming clipboard read in the addon.
+An unchecked environment choice carries `"include_context":false` and empty context; the companion also omits Windows notes. Normal requests carry `"mode":"normal"` and empty context. Desktop trials and older v0.7 addons can still use mode-free WOWRP/4, whose fallback mode comes from the Windows desktop checkbox. v2/v3 remain supported with explicit mode; v1 is rejected. There is no automatic incoming clipboard read in the addon.
 
 ## Failure handling and verification
 
@@ -79,7 +81,7 @@ The helper polls clipboard sequence changes every 100 ms and processes only new 
 
 Native handoff refuses combat/unknown state, unavailable channels, existing drafts, focus overrides, mismatched channels/edit boxes and truncation. Whispers/custom channels require manual native paste. Enter in addon edit boxes does not send. Long fields scroll with the wheel, thumb and cursor. The game preview needs the player's paste; there is no automatic paste, simulated input or chat send.
 
-Run `python -m unittest discover -s tests` for the **126-test suite, including 46 Lua simulations**. Lua checks require the optional developer-only Lupa 2.8 package. The hidden Windows construction check and synthetic live calls do not operate the game. The v0.9.1 prompt removes custom topic restrictions; three current synthetic Sol/fast calls verified greetings and a formerly excluded subject. See the [current report](docs/CONTENT-REVIEW.md). Earlier prompt hashes/results remain historical. The new key-event mocks do not prove native Ctrl+C ordering: begin with the [manual offline test](docs/MANUAL-SMOKE-TEST.md). There is no automatic in-game paste.
+Run `python -m unittest discover -s tests` for the **133-test suite, including 49 Lua simulations**. Lua checks require the optional developer-only Lupa 2.8 package. The hidden Windows construction check and synthetic live calls do not operate the game. The v0.10 update includes a Lua/request/resolver/fake-HTTP check proving no context field is sent when disabled; no paid calls were needed for that change. The unchanged v0.9.1 prompt removes custom topic restrictions; three current synthetic Sol/fast calls verified greetings and a formerly excluded subject. See the [current report](docs/CONTENT-REVIEW.md). Earlier prompt hashes/results remain historical. The new key-event mocks do not prove native Ctrl+C ordering: begin with the [manual offline test](docs/MANUAL-SMOKE-TEST.md). There is no automatic in-game paste.
 
 For reviewers: [architecture/data flow](docs/ARCHITECTURE.md), [source/package verification](docs/RELEASE-VERIFICATION.md), [manual smoke test](docs/MANUAL-SMOKE-TEST.md), [acceptance history](docs/ACCEPTANCE.md). The source manifest and Git tags relate source/package bytes; they do not prove what software someone ran or guarantee account safety.
 

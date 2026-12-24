@@ -1,7 +1,9 @@
 """Mock UI checks. Native Ctrl+C event ordering still needs player verification."""
 import unittest
+import json
+from unittest.mock import Mock, patch
 
-from companion.core import DraftRequest, parse_request
+from companion.core import DraftRequest, parse_request, resolve_request, rewrite, Config, OPENAI_BASE_URL
 from test_addon import ADDON, LuaRuntime
 
 
@@ -74,7 +76,8 @@ class ShortcutUITests(unittest.TestCase):
         self.g = self.lua.globals()
         self.widgets = list(self.g.widgets.values())
         self.source, self.preview = [w for w in self.widgets if w.kind == 'EditBox']
-        self.mode = next(w for w in self.widgets if w.kind == 'CheckButton')
+        self.mode = next(w for w in self.widgets if w.frameName == 'ForeverRPExpressive')
+        self.environment = next(w for w in self.widgets if w.frameName == 'ForeverRPIncludeContext')
         self.main = next(w for w in self.widgets if w.frameName == 'ForeverRPFrame')
         self.calls = []
         self.g.recordHandoff = lambda text: self.calls.append(text) or True
@@ -100,12 +103,69 @@ class ShortcutUITests(unittest.TestCase):
 
     def test_default_mode_and_panel_have_no_rewrite_button_or_popup(self):
         self.assertTrue(self.mode.GetChecked(self.mode))
+        self.assertTrue(self.environment.GetChecked(self.environment))
         self.assertEqual([w.text for w in self.widgets if w.kind == 'Button'], ['放入聊天框（不发送）'])
         self.assertFalse(any(w.frameName == 'ForeverRPCopyFrame' for w in self.widgets))
         self.g.SlashCmdList.FOREVERRP('')
         self.assertTrue(self.main.IsShown(self.main))
         self.g.SlashCmdList.FOREVERRP('status')
         self.assertTrue(any(self.rp.version in w.GetText(w) for w in self.widgets if w.kind == 'FontString'))
+
+    def test_environment_off_skips_capture_and_preserves_expressive_mode_through_http(self):
+        self.environment.SetChecked(self.environment, False)
+        self.g.click(self.environment)
+        def forbidden(): raise AssertionError('Environment off must not capture scene')
+        self.rp.CaptureContext = forbidden
+        wire = self.begin()
+        draft = parse_request(wire)
+        self.assertTrue(wire.startswith('WOWRP/5\n'))
+        self.assertEqual(draft, DraftRequest('缺1奶', 'expressive', '', False))
+        resolved = resolve_request(draft, True, '地点：不应发送\n队友：不应发送', True)
+        response = Mock()
+        response.__enter__ = Mock(return_value=response)
+        response.__exit__ = Mock(return_value=None)
+        response.read.return_value = json.dumps({'choices':[{'finish_reason':'stop','message':{
+            'content':json.dumps({'mode':'expressive','task':'rewrite','text':'Need 1 healer!'})}}]}).encode()
+        with patch('companion.core.urllib.request.build_opener') as opener:
+            opener.return_value.open.return_value = response
+            rewrite(resolved.text, Config(base_url=OPENAI_BASE_URL, model='gpt-5.4-mini', demo=False),
+                    'fake-test-key', resolved.mode, resolved.context)
+        payload = json.loads(opener.return_value.open.call_args.args[0].data)
+        submitted = json.loads(payload['messages'][-1]['content'])
+        self.assertNotIn('context', submitted)
+        self.assertEqual(submitted['requested_mode'], 'expressive')
+        self.finish()
+        self.g.SlashCmdList.FOREVERRP('')
+        self.assertFalse(self.environment.GetChecked(self.environment))
+
+    def test_environment_change_cancels_pending_copy_and_old_preview(self):
+        self.begin()
+        self.source.scripts.OnKeyUp(self.source, 'C')
+        self.environment.SetChecked(self.environment, False)
+        self.g.click(self.environment)
+        self.g.runTimers()
+        self.assertEqual(self.source.GetText(self.source), '缺1奶')
+        self.assertEqual(self.preview.GetText(self.preview), '')
+        self.preview.SetText(self.preview, 'Old result')
+        self.handoff()
+        self.assertEqual(self.calls, [])
+
+    def test_mode_and_environment_are_independent_in_all_combinations(self):
+        captures = []
+        self.rp.CaptureContext = lambda: captures.append(True) or '地点：西部荒野'
+        for expressive in (False, True):
+            for environment in (False, True):
+                with self.subTest(expressive=expressive, environment=environment):
+                    self.mode.SetChecked(self.mode, expressive)
+                    self.g.click(self.mode)
+                    self.environment.SetChecked(self.environment, environment)
+                    self.g.click(self.environment)
+                    draft = parse_request(self.begin())
+                    self.assertEqual(draft.mode, 'expressive' if expressive else 'normal')
+                    self.assertEqual(draft.include_context, environment)
+                    self.assertEqual(draft.context, '地点：西部荒野' if expressive and environment else '')
+                    self.finish()
+        self.assertEqual(len(captures), 1)
 
     def test_ctrl_c_stages_full_request_then_restores_source_and_allows_manual_preview(self):
         original = '缺1奶 "原文"\n别开怪'

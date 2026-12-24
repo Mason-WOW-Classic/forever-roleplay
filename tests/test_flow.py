@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 from companion.app import App
 from companion.clipboard import ClipboardBusy
-from companion.core import ClipboardFlow, Config, Rewrite, RewriteError, make_request, make_desktop_request
+from companion.core import ClipboardFlow, Config, Rewrite, RewriteError, make_request, make_desktop_request, make_game_request
 
 
 class Value:
@@ -214,6 +214,26 @@ class FlowTests(unittest.TestCase):
         self.app.clipboard.copy(make_request('缺1奶', 'normal'))
         self.app.poll()
         self.assertEqual(self.app.pool.calls[-1][0][3:5], ('normal', ''))
+
+    def test_game_environment_off_does_not_even_read_windows_notes(self):
+        self.app.expressive.set(True)
+        def forbidden(*args): raise AssertionError('Disabled environment must not read Windows notes')
+        self.app.context.get = forbidden
+        self.app.clipboard.copy(make_game_request('缺1奶', 'expressive', '地点：西部荒野', False))
+        self.app.poll()
+        args = self.app.pool.calls[-1][0]
+        self.assertEqual((args[0], args[3], args[4]), ('缺1奶', 'expressive', ''))
+        self.app.pool.calls[-1][1].set_result(Rewrite('expressive', 'Need 1 healer!'))
+        self.app.poll()
+        self.assertEqual(self.app.clipboard.text, 'Need 1 healer!')
+
+    def test_v5_enabled_context_still_obeys_windows_attachment_setting(self):
+        self.app.expressive.set(False)
+        self.app.context.set('Windows补充')
+        self.app.config = Config(include_game_context=False)
+        self.app.clipboard.copy(make_game_request('缺1奶', 'expressive', '地点：西部荒野', True))
+        self.app.poll()
+        self.assertEqual(self.app.pool.calls[-1][0][3:5], ('expressive', 'Windows补充'))
 
     def test_game_expressive_context_edits_invalidate_even_when_desktop_is_normal(self):
         self.app.expressive.set(False)

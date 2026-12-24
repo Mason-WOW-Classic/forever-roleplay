@@ -10,6 +10,7 @@ from pathlib import Path
 
 PREFIX = "WOWRP/3\nReal DonaldTrump\n"
 DESKTOP_PREFIX = "WOWRP/4\nReal DonaldTrump\n"
+GAME_PREFIX = "WOWRP/5\nReal DonaldTrump\n"
 V2_PREFIX = "WOWRP/2\nReal DonaldTrump\n"
 MAX_SOURCE_BYTES = 2000
 MAX_CONTEXT_BYTES = 4000
@@ -61,6 +62,7 @@ class DraftRequest:
     text: str
     mode: str | None = "normal"  # v4 delegates mode selection to the Windows UI.
     context: str = ""
+    include_context: bool = True
 
 
 def validate_context(context: str) -> str:
@@ -86,13 +88,25 @@ def make_desktop_request(text: str, context: str = "") -> str:
     return DESKTOP_PREFIX + json.dumps(data, ensure_ascii=False, separators=(",", ":"))
 
 
+def make_game_request(text: str, mode: str = "normal", context: str = "",
+                      include_context: bool = True) -> str:
+    validate_mode(mode)
+    if not isinstance(include_context, bool):
+        raise RewriteError("引用环境数据设置必须为布尔值。")
+    data = {"mode": mode, "include_context": include_context, "source": validate_source(text),
+            "context": validate_context(context) if mode == "expressive" and include_context else ""}
+    return GAME_PREFIX + json.dumps(data, ensure_ascii=False, separators=(",", ":"))
+
+
 def resolve_request(draft: DraftRequest, expressive: bool, desktop_context: str = "",
                     include_game_context: bool = True) -> DraftRequest:
     """Keep an explicit game mode; use Windows mode only for mode-free v4."""
     mode = draft.mode if draft.mode is not None else ("expressive" if expressive else "normal")
     validate_mode(mode)
-    if mode == "normal":
-        return DraftRequest(draft.text, mode, "")
+    if not isinstance(draft.include_context, bool):
+        raise RewriteError("引用环境数据设置必须为布尔值。")
+    if mode == "normal" or not draft.include_context:
+        return DraftRequest(draft.text, mode, "", draft.include_context)
     pieces = [validate_context(desktop_context)]
     if include_game_context:
         pieces.append(validate_context(draft.context))
@@ -104,6 +118,20 @@ def resolve_request(draft: DraftRequest, expressive: bool, desktop_context: str 
 
 def parse_request(text: str) -> DraftRequest | None:
     text = normalize_newlines(text)
+    if text.startswith(GAME_PREFIX):
+        if utf8_size(text) > 40000:
+            raise RewriteError("请求过长，请重新准备。")
+        try:
+            data = json.loads(text[len(GAME_PREFIX):])
+        except (ValueError, RecursionError):
+            raise RewriteError("游戏请求格式无效，请在原文框重新 Ctrl+C。") from None
+        if (not isinstance(data, dict) or set(data) != {"mode", "include_context", "source", "context"}
+                or not isinstance(data["include_context"], bool) or not isinstance(data["context"], str)):
+            raise RewriteError("游戏请求缺少有效的 mode/include_context/source/context。")
+        mode = validate_mode(data["mode"])
+        include = data["include_context"]
+        context = validate_context(data["context"]) if mode == "expressive" and include else ""
+        return DraftRequest(validate_source(data["source"]), mode, context, include)
     if text.startswith(DESKTOP_PREFIX):
         if utf8_size(text) > 40000:
             raise RewriteError("请求过长，请重新准备。")
