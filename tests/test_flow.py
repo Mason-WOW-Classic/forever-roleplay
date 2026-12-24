@@ -57,6 +57,7 @@ class FlowTests(unittest.TestCase):
         app.closed, app.future = False, None
         app.flow, app.pool, app.events = ClipboardFlow(), Pool(), queue.Queue()
         app.clipboard, app.root = Clipboard(), Root()
+        app.notify_complete = app.root.bell  # Fake completion cue; never plays sound.
         app.last_sequence = app.clipboard.sequence()
         app.config, app.key = Config(), ""
         app.result, app.status = Value(), Value()
@@ -265,6 +266,17 @@ class FlowTests(unittest.TestCase):
         self.assertEqual(self.app.clipboard.text, "You're welcome, folks!")
         self.assertIn('拟回复', self.app.status.value)
         self.assertEqual(self.app.root.bells, 1)
+
+    def test_missing_custom_sound_does_not_undo_or_misreport_the_rewrite(self):
+        future = self.copy_request()
+        def unavailable(): raise OSError('Missing sound')
+        self.app.notify_complete = unavailable
+        future.set_result(Rewrite('normal', 'Healer FIRST!'))
+        self.app.poll()
+        self.assertEqual(self.app.clipboard.text, 'Healer FIRST!')
+        self.assertIn('完成', self.app.status.value)
+        self.assertIn('提示音不可用', self.app.status.value)
+        self.assertEqual(self.app.root.bells, 0)  # No generic fallback chime.
 
     def test_context_policy_is_saved_without_resuming_a_paused_helper(self):
         self.app.pause()

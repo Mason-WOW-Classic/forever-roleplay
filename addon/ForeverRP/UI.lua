@@ -93,7 +93,7 @@ local function button(text, x, y, width, callback)
     return b
 end
 
-label("原文", -42)
+label("原文（Ctrl+C 开始改写）", -42)
 local expressive = true
 local mode = CreateFrame("CheckButton", "ForeverRPExpressive", frame, "UICheckButtonTemplate")
 mode:SetSize(24, 24)
@@ -108,54 +108,98 @@ local preview = edit(-236, 100)
 local status = label("默认发挥；取消上方勾选为正常。模型和背景补充在 Windows 设置。", -415)
 status:SetTextColor(0.45, 0.85, 1)
 
-local copyFrame = CreateFrame("Frame", "ForeverRPCopyFrame", frame, "BasicFrameTemplateWithInset")
-copyFrame:SetSize(560, 180)
-copyFrame:SetPoint("CENTER", frame, "CENTER")
-copyFrame:SetFrameStrata("FULLSCREEN_DIALOG")
-copyFrame:EnableMouse(true)
-copyFrame.TitleText:SetText("按 Ctrl+C 开始改写")
-copyFrame:Hide()
-local copyHint = copyFrame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-copyHint:SetPoint("TOPLEFT", 20, -36)
-copyHint:SetText("请求已全选。Ctrl+C 后等叮声，再在预览框 Ctrl+V。")
-local request = edit(-60, 80, copyFrame)
+-- Stage the marked request in this same edit box for the player's native
+-- Ctrl+C. Never call CopyToClipboard or synthesize input. Native copy timing
+-- must still be checked manually in the released client.
 local preparedSource, preparedExpressive
 local copied = false
+local stage
+local internalChange = false
+
+local function setSource(text)
+    internalChange = true
+    source:SetText(text)
+    internalChange = false
+end
+
+local function restoreStage()
+    local current = stage
+    stage = nil
+    if current and source:GetText() == current.wire then
+        setSource(current.original)
+    end
+end
 
 local function invalidate()
+    restoreStage()
     preparedSource = nil
     preparedExpressive = nil
-    copyFrame:Hide()
-    request:SetText("")
+    copied = false
     preview:SetText("")
 end
+
 mode:SetScript("OnClick", function(self)
     expressive = self:GetChecked() == true
     invalidate()
     status:SetText((expressive and "已开启发挥模式。" or "已切换正常模式。")
-        .. "请重新改写并复制；不要粘贴旧结果。")
+        .. "请在原文框重新按 Ctrl+C；不要粘贴旧结果。")
 end)
 source:SetScript("OnTextChanged", function()
-    invalidate()
-    status:SetText((expressive and "发挥模式：" or "正常模式：") .. "输入完成后点改写，再 Ctrl+C。")
-end)
-copyFrame:SetScript("OnHide", function()
-    request:ClearFocus()
-    if not copied then
-        preparedSource = nil
-        preparedExpressive = nil
-        status:SetText("复制已取消。请重新点击改写。")
+    if internalChange then return end
+    -- Never turn an edited transport envelope into the next user's draft.
+    if stage and source:GetText():find("WOWRP/", 1, true) == 1 then
+        setSource(stage.original)
     end
+    invalidate()
+    status:SetText((expressive and "发挥模式：" or "正常模式：") .. "输入完成后直接 Ctrl+C 开始改写。")
 end)
-request:SetScript("OnEscapePressed", function() copyFrame:Hide() end)
-request:SetScript("OnKeyUp", function(_, key)
-    if (key == "C" or key == "c") and RP.PublicValue(IsControlKeyDown) == true then
-        copied = true
-        copyFrame:Hide()
+source:SetScript("OnKeyDown", function(self, key)
+    if (key ~= "C" and key ~= "c") or RP.PublicValue(IsControlKeyDown) ~= true then return end
+    if stage then return end -- Do not restage a held/repeated C key.
+    local original = self:GetText()
+    RP.RefreshTargetZone(false)
+    local context = expressive and (RP.CaptureContext() or "") or ""
+    local wire, err = RP.Request(original, expressive, context)
+    if not wire then status:SetText(err); return end
+    invalidate()
+    preparedSource = RP.Trim(original)
+    preparedExpressive = expressive
+    stage = {original = original, wire = wire}
+    setSource(wire)
+    self:HighlightText()
+    status:SetText("Ctrl+C 请求已准备；松开按键后等待专用叮声，再 Ctrl+V 预览。")
+end)
+source:SetScript("OnKeyUp", function(_, key)
+    if (key ~= "C" and key ~= "c") or not stage then return end
+    local current = stage
+    local function finishCopy()
+        if stage ~= current then return end
+        restoreStage()
+        if not preparedSource or preparedExpressive ~= expressive
+            or RP.Trim(source:GetText()) ~= preparedSource then
+            invalidate()
+            return
+        end
+        copied = true -- Player acknowledgment, not proof of OS clipboard data.
+        source:ClearFocus()
         preview:SetFocus()
         preview:HighlightText()
-        status:SetText("等待 Windows 助手的叮声；完成后按 Ctrl+V 预览。")
+        status:SetText("等待 Windows 助手的专用叮声；完成后 Ctrl+V 预览。无响应请检查助手状态。")
     end
+    -- Let the native copy finish before restoring the source/focusing Preview.
+    if C_Timer and type(C_Timer.After) == "function" then
+        C_Timer.After(0.1, finishCopy)
+    else
+        finishCopy()
+    end
+end)
+source:SetScript("OnEscapePressed", function(self)
+    if stage then invalidate() end
+    self:ClearFocus()
+end)
+source:SetScript("OnEnterPressed", function(self)
+    if stage then invalidate() end
+    self:ClearFocus()
 end)
 preview:SetScript("OnTextChanged", function()
     local value = preview:GetText()
@@ -164,28 +208,12 @@ preview:SetScript("OnTextChanged", function()
     local budget = expressive and 255 or 140
     status:SetText(text and ("预览 " .. #text .. "/" .. budget .. " 字节，可编辑；核对后放入聊天框。") or err)
 end)
+label("原文框直接 Ctrl+C 改写 → 等专用叮声 → 下方 Ctrl+V。", -174)
 
-button("改写", 20, -166, 110, function()
-    RP.RefreshTargetZone(false)
-    local context = expressive and (RP.CaptureContext() or "") or ""
-    local wire, err = RP.Request(source:GetText(), expressive, context)
-    if not wire then status:SetText(err); return end
-    preparedSource = RP.Trim(source:GetText())
-    preparedExpressive = expressive
-    preview:SetText("")
-    copied = false
-    request:SetText(wire)
-    source:ClearFocus()
-    preview:ClearFocus()
-    copyFrame:Show()
-    request:SetFocus()
-    request:HighlightText()
-    status:SetText("请 Ctrl+C；模型完成后会自动更新剪贴板并发出叮声。")
-end)
 button("放入聊天框（不发送）", 20, -350, 225, function()
     if not copied or not preparedSource or preparedExpressive ~= expressive
         or RP.Trim(source:GetText()) ~= preparedSource then
-        status:SetText("请先改写、复制请求并粘贴对应的结果。")
+        status:SetText("请先在原文框 Ctrl+C，再粘贴对应的改写结果。")
         return
     end
     local text, err = RP.CheckResult(preview:GetText(), expressive)
@@ -201,14 +229,13 @@ label("保留当前原生频道；请核对频道和文字，再自己按回车�
 
 RP.OnTargetHistoryReset = function()
     invalidate()
-    status:SetText("已换主区域，请重新改写并复制；不要粘贴旧结果。")
+    status:SetText("已换主区域，请在原文框重新 Ctrl+C；不要粘贴旧结果。")
 end
 RP.StartTargetTracking()
 frame:SetScript("OnHide", function()
-    copyFrame:Hide()
+    if stage then invalidate() end
     source:ClearFocus()
     preview:ClearFocus()
-    request:ClearFocus()
 end)
 
 SLASH_FOREVERRP1 = "/rp"

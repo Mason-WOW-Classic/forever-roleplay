@@ -37,6 +37,7 @@ def source_files():
             if path.name.lower() in {"settings.json", "key.txt"}:
                 continue
             if (path.suffix in SUFFIXES or path.name == "LICENSE"
+                    or relative.as_posix() == "companion/assets/complete.wav"
                     or (path.parent == ROOT / "docs" and path.name.startswith("openai-live-")
                         and path.suffix == ".json")):
                 files.append(path)

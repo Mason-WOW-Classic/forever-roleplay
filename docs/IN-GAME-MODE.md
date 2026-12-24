@@ -1,5 +1,7 @@
 # v0.8.0: game mode switch and political satire
 
+> v0.9.0 retains this mode behavior but replaces Rewrite/popup with Ctrl+C in Original and adds a bundled completion WAV. See [current workflow and native-copy limits](SHORTCUT-WORKFLOW.md). The v0.8.0 counts and two model calls below are historical.
+
 The game panel now has one setting: **发挥模式 (Expressive Mode)** beside Original. It starts checked on every addon load, including reload/login. Unchecking selects Normal; rechecking selects Expressive. Closing and reopening the panel preserves the choice for that session. No mode history is saved. All model, language, key and supplementary context settings remain in Windows.
 
 The Windows checkbox is explicitly labeled Desktop Trial and defaults on. It selects the desktop trial or legacy mode-free v4 request's fallback mode, not an explicit game request's mode. Windows now opens its model-settings tab by default.

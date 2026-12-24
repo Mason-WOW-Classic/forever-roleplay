@@ -1,13 +1,13 @@
 # Architecture and review notes
 
-This document describes the shipped source, not a Blizzard endorsement or a claim about any account's historical behavior. The current implementation is v0.8.0, prepared for Forever 1.60.1 (Interface 16001). The game window is a small draft/preview panel opened by `/rp`; the default-on Expressive checkbox is in game while other settings remain in Windows. In-game acceptance remains a manual player check. See [current workflow and validation](IN-GAME-MODE.md).
+This document describes the shipped source, not a Blizzard endorsement or a claim about any account's historical behavior. The current implementation is v0.9.0, prepared for Forever 1.60.1 (Interface 16001). The game window is a small draft/preview panel opened by `/rp`; the default-on Expressive checkbox is in game while other settings remain in Windows. In-game acceptance remains a manual player check. See [current workflow and validation](SHORTCUT-WORKFLOW.md).
 
 ## Player-controlled flow
 
 ```mermaid
 flowchart LR
-    A[Player opens macro and writes draft] --> B[Rewrite opens selected copy box]
-    B --> C[Player presses Ctrl+C]
+    A[Player opens macro and writes draft] --> B[Player presses Ctrl+C in Original]
+    B --> C[Request staged in same box then original restored]
     C --> D[Game mode and Windows context settings then model call]
     D --> E[Validated text replaces unchanged clipboard and bell sounds]
     E --> F[Player pastes into editable preview]
@@ -18,7 +18,7 @@ The addon has no HTTP client and does not read the system clipboard. It creates 
 
 Game requests use the existing WOWRP/3 envelope with explicit source/mode/context. The game Expressive checkbox defaults on at addon load and retains its session choice when the panel closes. Windows preserves that mode regardless of the desktop trial checkbox. Normal avoids capturing scene context and the helper discards all background; Expressive merges Windows notes and the optionally attached game snapshot, rejecting a combined context above 4,000 UTF-8 bytes. Mode-free WOWRP/4 remains supported for desktop trials/older addons, with the Windows checkbox as fallback. v2 retains explicit mode; v1 is rejected.
 
-The addon cannot learn when a remote rewrite finishes, so the Windows bell and automatic clipboard update still require the player to paste an in-game preview. The key-up handler acknowledges the player's Ctrl+C and changes focus; it does not copy, paste or simulate keys. Mode/source/zone changes clear local handoff state, but the helper cannot observe a game checkbox change until a fresh packet is copied. Old clipboard contents still require review. Normal/Expressive preview edits use 140/255-byte limits.
+The addon cannot learn when a remote rewrite finishes, so the dedicated Windows completion sound and clipboard update still require the player to paste an in-game preview. Ctrl+C key-down stages/selects the marked packet in Original. A short key-up UI timer restores the original and changes focus without an extra window, clipboard API call or simulated key. Native copy ordering remains unverified in the actual client; the offline key-event mocks do not reproduce C++ input behavior. Mode/source/zone changes clear local handoff state, but the helper cannot observe a game checkbox change until a fresh packet is copied. Old clipboard contents still require review. Normal/Expressive preview edits use 140/255-byte limits.
 
 The companion replaces the clipboard only after checking the sequence and exact original request while holding the clipboard lock. Copying something else, pausing, or changing configuration invalidates an older result. A failed, refused, oversized, or disallowed output is not automatically retried or sent.
 
@@ -32,7 +32,7 @@ The model distinguishes a direct draft (`rewrite`) from a request to compose an 
 
 The addon passively records up to ten distinct, readable non-player target names from explicit target changes. Retargeting a name moves it to the front. Main-zone/world transitions clear the list. No GUID, combat log, damage, kill attribution, automatic targeting, or player identity inference is used by this collector.
 
-Location and party name/class snapshots are collected on Rewrite only in game Expressive mode. Restricted or unreadable values are skipped. Normal mode sends empty context and the helper excludes all background. Windows can exclude the game snapshot with its attachment checkbox while retaining supplemental notes. This setting changes provider submission, not already copied data. Target history and supplemental notes remain session-only.
+Location and party name/class snapshots are collected on Ctrl+C preparation only in game Expressive mode. Restricted or unreadable values are skipped. Normal mode sends empty context and the helper excludes all background. Windows can exclude the game snapshot with its attachment checkbox while retaining supplemental notes. This setting changes provider submission, not already copied data. Target history and supplemental notes remain session-only.
 
 NPC names are scene hints, not evidence of hostility, kills, skill, party membership, or the player's current target. The model is instructed to preserve the source message's requirements, uncertainty and intent. Topic boundaries and output checks reduce mistakes; they do not replace the player's review.
 
@@ -53,9 +53,10 @@ NPC names are scene hints, not evidence of hostility, kills, skill, party member
 | addon/ForeverRP/Context.lua | Explicit location and party snapshots |
 | addon/ForeverRP/Core.lua | Request encoding and pasted-result validation |
 | addon/ForeverRP/Chat.lua | Explicit out-of-combat chat handoff, channel and text verification; no send calls |
-| addon/ForeverRP/UI.lua | Macro-opened panel, default-on Expressive checkbox, temporary copy box, editable preview and stale guards |
+| addon/ForeverRP/UI.lua | Macro-opened panel, Expressive checkbox, in-place Ctrl+C staging, delayed restoration, editable preview and stale guards |
 | companion/core.py | v3/v4 parsing, explicit game mode and Windows context resolution, prompt, HTTP calls and output checks |
 | companion/clipboard.py | Windows clipboard allocation, locking and final compare/replace |
+| companion/notification.py | Asynchronous bundled completion WAV; no alias fallback or mixer changes |
 | companion/app.py | Clipboard polling, worker completion, explicit settings and mode controls |
 | tests/ | Local HTTP fakes, coordinator checks, optional Lua 5.1 simulations |
 | tools/install_addon.py | File-only product/build inspection, backups, verified copies and rollback; no game launch/input |
@@ -64,6 +65,6 @@ The ctypes allocations, locks and memmove in clipboard.py operate on the compani
 
 ## Evidence and limits
 
-The v0.8.0 suite has 113 checks, including 39 Lua simulations with the optional developer-only Lupa runtime. A hidden Windows construction check uses offline settings and a fake clipboard and verifies Expressive default-on and the initial model-settings tab. Two final synthetic live samples passed Lua v3 encoding, Python parsing/resolution and provider generation with opposite desktop/game selections; the game mode prevailed and Normal excluded context. Historical model reports retain their separate dates/prompt hashes. These are not live game acceptance tests. CI runs local tests and packaging without API keys or paid calls. See [current verification](IN-GAME-MODE.md).
+The v0.9.0 suite has 123 checks, including 46 Lua simulations with the optional developer-only Lupa runtime. A hidden Windows construction check uses offline settings and a fake clipboard and verifies Expressive default-on and the initial model-settings tab. Two final synthetic live samples passed Lua v3 encoding, Python parsing/resolution and provider generation with opposite desktop/game selections; the game mode prevailed and Normal excluded context. Historical model reports retain their separate dates/prompt hashes. These are not live game acceptance tests. CI runs local tests and packaging without API keys or paid calls. The new UI tests do not establish native Ctrl+C ordering; no paid calls were needed for the unchanged prompt. Sound tests mock playback and preserve successful text on sound failure. See [current verification](SHORTCUT-WORKFLOW.md).
 
 The source manifest and package checks allow a reviewer to relate source files to the published source bundles. A Git tag identifies a revision; hashes identify particular file bytes. Neither proves which software someone actually ran, guarantees account safety, or resolves naming/chat-content policy questions. Blizzard retains its own policy and enforcement decisions.

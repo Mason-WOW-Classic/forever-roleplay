@@ -10,6 +10,7 @@ from tkinter import ttk
 
 from . import __version__
 from .clipboard import ClipboardBusy, WindowsClipboard
+from .notification import play_completion
 from .core import (SOL_MODEL, OPENAI_BASE_URL, OPENAI_MODEL, ClipboardFlow, Config, RewriteError,
                    load_api_key, make_desktop_request, resolve_request, rewrite)
 
@@ -29,6 +30,7 @@ class App:
         self.closed = False
         self.config = self.load_config()
         self.key = ""
+        self.notify_complete = play_completion
         key_error = ""
         try:
             self.key = load_api_key(self.config, ROOT)
@@ -66,7 +68,7 @@ class App:
         outer = ttk.Frame(self.root, padding=18)
         outer.pack(fill="both", expand=True)
         ttk.Label(outer, text="Real DonaldTrump", font=("Segoe UI", 20, "bold")).pack(anchor="w")
-        ttk.Label(outer, text="游戏宏 /rp → 输入并点改写 → Ctrl+C → 听到叮声 → Ctrl+V 预览").pack(anchor="w", pady=(3, 6))
+        ttk.Label(outer, text="游戏宏 /rp → 原文框 Ctrl+C 开始改写 → 听到专用叮声 → Ctrl+V 预览").pack(anchor="w", pady=(3, 6))
         ttk.Checkbutton(outer, text="桌面试用：发挥模式（默认开启；游戏以插件内开关为准）",
                         variable=self.expressive, command=self.style_changed).pack(anchor="w", pady=(0, 6))
         ttk.Label(outer, textvariable=self.status, wraplength=750, foreground="#175a7a").pack(fill="x", pady=(0, 12))
@@ -277,7 +279,10 @@ class App:
                 action = "拟回复" if result.task == "reply" else "改写"
                 demo = "离线模拟 · " if result.demo else ""
                 self.status.set(f"完成 · {demo}{label} · {action} · {len(result.text.encode('utf-8'))} 字节。请 Ctrl+V 预览并自行发送。")
-                self.root.bell()
+                try:
+                    self.notify_complete()
+                except (OSError, RuntimeError):
+                    self.status.set(self.status.get() + " 完成提示音不可用，请查看结果。")
             except (RewriteError, OSError) as exc:
                 self.status.set(str(exc))
                 self.root.bell()
