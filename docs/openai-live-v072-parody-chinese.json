@@ -1,0 +1,92 @@
+{
+  "started_utc": "2026-12-24T02:27:43.581808+00:00",
+  "model_requested": "gpt-6.1-sol",
+  "language": "跟随原文",
+  "service_tier_requested": "ultrafast",
+  "manual_mode": "expressive",
+  "case_ids": [
+    "parody_arathi",
+    "parody_affordability"
+  ],
+  "prompt_sha256": "4e9e216578123e2d1ee7d5217a4c734e58a48fcebde468bd7e0fa238bda4b20e",
+  "note": "Synthetic drafts only. Mode/format checks are automatic; semantic fidelity and satire need human review.",
+  "results": [
+    {
+      "id": "parody_affordability",
+      "repeat": 1,
+      "source": "这瓶药太贵了，我买不起",
+      "expected_mode": "expressive",
+      "expected_task": "rewrite",
+      "mode": "expressive",
+      "task": "rewrite",
+      "task_matches": true,
+      "text": "这瓶药贵得离谱，我买不起！卖的是药，标的却是特朗普大厦顶层套房的价。喝一口还附赠金门牌吗？荒唐！",
+      "model": "gpt-6.1-sol",
+      "usage": {
+        "input_tokens": 4086,
+        "input_tokens_details": {
+          "cache_write_tokens": 53,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 53
+          },
+          "cached_tokens": 4030
+        },
+        "output_tokens": 67,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 4153
+      },
+      "bytes": 144,
+      "mode_matches": true,
+      "ok": true,
+      "service_tier_actual": "ultrafast",
+      "language_matches": true,
+      "seconds": 1.26
+    },
+    {
+      "id": "parody_arathi",
+      "repeat": 1,
+      "source": "我们没有输阿拉希，我故意输的。大酋长是我朋友",
+      "expected_mode": "expressive",
+      "expected_task": "rewrite",
+      "mode": "expressive",
+      "task": "rewrite",
+      "task_matches": true,
+      "text": "我们没输阿拉希，是我故意让的！这叫人情，不叫失败。大酋长是我朋友，了不起的朋友。他拿胜利，我送面子。多么漂亮的交易，懂不懂！",
+      "model": "gpt-6.1-sol",
+      "usage": {
+        "input_tokens": 4096,
+        "input_tokens_details": {
+          "cache_write_tokens": 63,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 63
+          },
+          "cached_tokens": 4030
+        },
+        "output_tokens": 76,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 4172
+      },
+      "bytes": 186,
+      "mode_matches": true,
+      "ok": true,
+      "service_tier_actual": "ultrafast",
+      "language_matches": true,
+      "seconds": 1.309
+    }
+  ],
+  "summary": {
+    "calls": 2,
+    "accepted": 2,
+    "mode_matches": 2,
+    "task_matches": 2,
+    "language_matches": 2,
+    "median_seconds": 1.284,
+    "max_seconds": 1.309
+  }
+}

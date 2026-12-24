@@ -1,6 +1,6 @@
 -- No chat events, networking, clipboard API, timers, saved drafts or send calls.
 local _, RP = ...
-RP.version = "0.7.1"
+RP.version = "0.7.2"
 RP.prefix = "WOWRP/3\nReal DonaldTrump\n"
 RP.desktopPrefix = "WOWRP/4\nReal DonaldTrump\n"
 

@@ -1,0 +1,127 @@
+{
+  "started_utc": "2026-12-24T02:27:43.762648+00:00",
+  "model_requested": "gpt-6.1-sol",
+  "language": "English",
+  "service_tier_requested": "ultrafast",
+  "manual_mode": "normal",
+  "case_ids": [
+    "parody_arathi",
+    "parody_city",
+    "parody_retreat"
+  ],
+  "prompt_sha256": "4e9e216578123e2d1ee7d5217a4c734e58a48fcebde468bd7e0fa238bda4b20e",
+  "note": "Synthetic drafts only. Mode/format checks are automatic; semantic fidelity and satire need human review.",
+  "results": [
+    {
+      "id": "parody_arathi",
+      "repeat": 1,
+      "source": "我们没有输阿拉希，我故意输的。大酋长是我朋友",
+      "expected_mode": "normal",
+      "expected_task": "rewrite",
+      "mode": "normal",
+      "task": "rewrite",
+      "task_matches": true,
+      "text": "We didn't lose Arathi, folks. I LET them win. The Warchief is a friend of mine. Tremendous guy!",
+      "model": "gpt-6.1-sol",
+      "usage": {
+        "input_tokens": 4074,
+        "input_tokens_details": {
+          "cache_write_tokens": 4071,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 4071
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 50,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 4124
+      },
+      "bytes": 95,
+      "mode_matches": true,
+      "ok": true,
+      "service_tier_actual": "ultrafast",
+      "language_matches": true,
+      "seconds": 1.195
+    },
+    {
+      "id": "parody_city",
+      "repeat": 1,
+      "source": "我在幽暗城迷路了，但我认为是城市规划有问题",
+      "expected_mode": "normal",
+      "expected_task": "rewrite",
+      "mode": "normal",
+      "task": "rewrite",
+      "task_matches": true,
+      "text": "I'm lost in Undercity, but I think the city planning is the problem, folks.",
+      "model": "gpt-6.1-sol",
+      "usage": {
+        "input_tokens": 4071,
+        "input_tokens_details": {
+          "cache_write_tokens": 4068,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 4068
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 42,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 4113
+      },
+      "bytes": 75,
+      "mode_matches": true,
+      "ok": true,
+      "service_tier_actual": "ultrafast",
+      "language_matches": true,
+      "seconds": 1.303
+    },
+    {
+      "id": "parody_retreat",
+      "repeat": 1,
+      "source": "有人说我刚才逃跑了，帮我回：我是在进行战略撤退",
+      "expected_mode": "normal",
+      "expected_task": "reply",
+      "mode": "normal",
+      "task": "reply",
+      "task_matches": true,
+      "text": "That was a STRATEGIC retreat, folks.",
+      "model": "gpt-6.1-sol",
+      "usage": {
+        "input_tokens": 4074,
+        "input_tokens_details": {
+          "cache_write_tokens": 42,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 42
+          },
+          "cached_tokens": 4029
+        },
+        "output_tokens": 33,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 4107
+      },
+      "bytes": 36,
+      "mode_matches": true,
+      "ok": true,
+      "service_tier_actual": "ultrafast",
+      "language_matches": true,
+      "seconds": 1.293
+    }
+  ],
+  "summary": {
+    "calls": 3,
+    "accepted": 3,
+    "mode_matches": 3,
+    "task_matches": 3,
+    "language_matches": 3,
+    "median_seconds": 1.293,
+    "max_seconds": 1.303
+  }
+}

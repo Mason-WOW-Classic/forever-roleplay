@@ -1,5 +1,7 @@
 # v0.7.1: direct drafts and reply requests
 
+The intent rules below still apply in v0.7.2. Its stronger Expressive voice and new evaluation are documented in [comic voice rules](PARODY-VOICE.md); the results and prompt hash below describe v0.7.1.
+
 The model infers a message task from the Original/source text. This is separate from style: Normal remains the Windows default, and only the player's Expressive checkbox enables jokes. There are no new game controls, transport fields or input automation. Restarting the Windows companion loads this update; a v0.7.0 addon remains compatible.
 
 ## Intent rules

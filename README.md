@@ -1,4 +1,4 @@
-# ForeverRP v0.7.1
+# ForeverRP v0.7.2
 
 ForeverRP is a WoW RP draft rewriter with a Windows clipboard companion and a satirical **Real DonaldTrump** persona. **The game window is minimal: draft, Rewrite, and an editable preview. All mode, model, language and background settings live in Windows.** A macro opens the window. After a rewrite completes, the companion automatically replaces the unchanged clipboard and rings the system notification bell. The player pastes, reviews and sends manually.
 
@@ -66,9 +66,13 @@ Both modes follow the [topic boundaries](docs/TOPIC-BOUNDARIES.md): avoid real-w
 | Player selection | Rules |
 |---|---|
 | Normal (default) | Concise translation and RP tone. Allows “folks,” “tremendous,” capitalization and mild confidence, without political jokes or self-deprecation. Maximum 140 UTF-8 bytes. |
-| Expressive (checked) | Allows exaggeration, confidence, arrogance and one short contextual joke. If no joke fits, say it directly. Maximum 255 UTF-8 bytes. |
+| Expressive (checked) | Develops a relevant comic premise through exaggerated denial, shameless spin, grandiosity and a punchy closer. Several short sentences are allowed within 255 UTF-8 bytes. Urgent coordination stays short. |
 
-The mode is selected manually in Windows, never automatically from LFM, combat or other content. Both modes preserve counts, class requirements, locations, times, routes, negation, experience and uncertainty. They must not invent entry requirements, fees, leadership duties, skill promises or claims that the player is incompetent. “TREMENDOUS group” is fine; “I know every boss and will carry you” requires that claim in the original draft. The joke menu includes Biden / Harris / Democratic Party blame-shifting, Epstein mystery and island references, Trump coin price movements, towers and city infrastructure, walls, Fake News, golf and bureaucracy. Use at most one joke, without forcing satire into every sentence or turning the message into a political speech.
+The mode is selected manually in Windows, never automatically from LFM, combat or other content. Both modes preserve counts, class requirements, locations, times, routes, negation, experience and uncertainty. They must not invent entry requirements, fees, leadership duties, skill promises or claims that the player is incompetent. “TREMENDOUS group” is fine; “I know every boss and will carry you” requires that claim in the original draft. The joke menu includes Biden / Harris / Democratic Party blame-shifting, Epstein mystery and island references, Trump coin price movements, towers and city infrastructure, walls, Fake News, golf and bureaucracy. Develop at most one connected comic premise; it may span several sentences without forcing unrelated jokes or becoming a political speech.
+
+In v0.7.2, Expressive aims for a miniature comic performance rather than a translation with catchphrases attached. An existing ridiculous excuse, intentional concession or fictional friendship can be expanded in character: denial, absurd justification, exaggerated compliments and deal-making bravado. A named political meme is optional, and self-deprecation is not required. This does not permit inventing a deliberate throw when the source only reports a loss, or promising dungeon expertise. Normal remains concise.
+
+For example, the synthetic draft “我们没有输阿拉希，我故意输的。大酋长是我朋友” produced: **“We didn't lose Arathi. I LET them win! The Warchief is a friend of mine. Tremendous friend. You see a defeat; I see diplomacy. Very sophisticated, folks!”** This test draft was not included verbatim in the prompt. All 15 v0.7.2 synthetic live samples passed local format and expected mode/task/basic language checks; humor and facts still require review. See [comic voice rules and evaluation](docs/PARODY-VOICE.md).
 
 Examples from the initial live manual-mode evaluation are below. The source descriptions are translated into English here; the original evaluation used Chinese drafts. For examples with the later joke menu, see the style document linked above.
 
@@ -85,7 +89,7 @@ Local validation rejects a mismatched mode, invalid task, excessive length, line
 
 ## Install and use the minimal game window
 
-For an upgrade from v0.7.0 to v0.7.1, restart only the Windows companion to load the new prompt; the existing v0.7.0 addon remains compatible. For older versions, update the addon and companion together, then restart both yourself. **v0.7 uses WOWRP/4 requests, whose mode is chosen in Windows. Older companions cannot process them.** The new companion still accepts v2/v3 legacy requests with their explicitly carried mode; v1 is rejected. For the shared Windows mode, use the updated addon.
+For an upgrade from v0.7.0/v0.7.1 to v0.7.2, restart only the Windows companion to load the new prompt; the existing v0.7 game addons remain compatible. For older versions, update the addon and companion together, then restart both yourself. **v0.7 uses WOWRP/4 requests, whose mode is chosen in Windows. Older companions cannot process them.** The new companion still accepts v2/v3 legacy requests with their explicitly carried mode; v1 is rejected. For the shared Windows mode, use the updated addon.
 
 Copy the entire `addon/ForeverRP` folder into the Forever client's `Interface/AddOns/` directory. Both `ForeverRP.toc` and `ForeverRP_Forever.toc` declare Interface `16001` and the same sources. Alternatively, use the file-only installer from the extracted source directory:
 

@@ -1,13 +1,13 @@
-# Manual smoke test — v0.7.1
+# Manual smoke test — v0.7.2
 
-The v0.7.1 prompt update works with the existing v0.7.0 addon: restart only the Windows helper to use reply drafting. The full installation procedure below applies when replacing addon files.
+The v0.7.2 prompt update works with the existing v0.7.0/v0.7.1 addon: restart only the Windows helper to use the stronger Expressive voice. Expressive resets to unchecked at startup; enable it yourself for parody testing. The full installation procedure below applies when replacing addon files.
 
 All game actions below are performed by the player. No public chat message needs to be sent to complete the test. Update the addon and companion together, close any old companion instance, then start only one copy of Start.cmd. Restart the game yourself to load the updated files.
 
 ## Basic flow
 
 1. In Windows, click Sol Ultrafast for live mode, or keep offline simulation for the first clipboard check. Leave the shared Expressive checkbox at the top **unchecked**. The game has no mode/settings controls.
-2. Create an ordinary WoW macro containing only `/rp`, place it on an action bar, and click it. The small panel should contain Original, Rewrite, Preview and a chat-handoff button. Repeated clicks should focus/open it rather than toggle it closed. `/rp status` should show **0.7.1 / Interface 16001** (or 0.7.0 for the compatible existing addon).
+2. Create an ordinary WoW macro containing only `/rp`, place it on an action bar, and click it. The small panel should contain Original, Rewrite, Preview and a chat-handoff button. Repeated clicks should focus/open it rather than toggle it closed. `/rp status` should show **0.7.2 / Interface 16001** (or 0.7.0/0.7.1 for a compatible existing addon).
 3. Enter `Wait for the healer's mana; do not pull yet.` Click Rewrite (改写). In the temporary selected request box, press **Ctrl+C**. It should close and focus Preview; if it does not, click Preview manually.
 4. Wait for the Windows completion bell/status. Press **Ctrl+V** in Preview (预览). If sound is muted, check the Windows status yourself. If the pasted text is still a WOWRP request, do not hand it off; check the helper and replace the preview after processing completes.
 5. Confirm the Normal result preserves waiting and negation without a political joke. Edit the preview slightly yourself to verify it is editable. Outside combat, click Put in Chat Box — Do Not Send. Confirm the selected native channel and edited text, then **press Escape to cancel**.
@@ -18,6 +18,10 @@ The clipboard completion and Windows recent-result display are automatic; the in
 ## Reply drafting checks
 
 Using the same copy/wait/paste flow, try `我们能赢！` (a direct statement), `别人说谢谢，怎么回` (an actual thank-you response), and `有人问我是否是真正的DJT` (a playful Azeroth-edition answer). `你们还缺1个治疗吗？` must remain a question. Check both manual style selections; selecting Reply must not enable Expressive by itself. For `别人问我22:00开吗，我想说时间没定，怎么回？`, confirm the answer leaves the time undecided. Review facts and cancel native chat with Escape; no public message is needed.
+
+## Stronger Expressive voice
+
+With Expressive manually enabled, compare a supplied comic excuse (e.g. claiming a loss was intentional and a lore character is a friend) against Normal. Look for several connected sentences developing the premise rather than only catchphrases. Check that a plain accidental loss does not acquire a claim of deliberately throwing, LFM retains counts/time/route, stated inexperience remains explicit and urgent battleground orders stay short. Review before native handoff and cancel with Escape. See [actual synthetic examples](PARODY-VOICE.md).
 
 ## Additional checks
 

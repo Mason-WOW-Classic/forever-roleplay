@@ -1,6 +1,6 @@
 # Architecture and review notes
 
-This document describes the shipped source, not a Blizzard endorsement or a claim about any account's historical behavior. The current implementation is v0.7.1, prepared for Forever 1.60.1 (Interface 16001). The game window is a small draft/preview panel opened by `/rp`; all settings are in Windows. In-game acceptance remains a manual player check. See [current workflow and validation](COMPACT-WORKFLOW.md).
+This document describes the shipped source, not a Blizzard endorsement or a claim about any account's historical behavior. The current implementation is v0.7.2, prepared for Forever 1.60.1 (Interface 16001). The game window is a small draft/preview panel opened by `/rp`; all settings are in Windows. In-game acceptance remains a manual player check. See [current workflow and validation](COMPACT-WORKFLOW.md).
 
 ## Player-controlled flow
 
@@ -24,7 +24,7 @@ The addon can place reviewed text in the native chat edit box after the player c
 
 ## Message intent
 
-The model distinguishes a direct draft (`rewrite`) from a request to compose an answer (`reply`), independently of the manual style mode. Ordinary chat questions remain questions; ambiguous input defaults to rewriting. Strict output schema carries task metadata to the helper status only; clipboard/game transport remains plain text. Reply drafts can omit numbers merely quoted in an incoming question, so exact numeral equality applies only to rewrites. Required facts, intent recognition and reply numbers still need player review. See [reply-drafting rules and evaluation](REPLY-DRAFTING.md).
+The model distinguishes a direct draft (`rewrite`) from a request to compose an answer (`reply`), independently of the manual style mode. Ordinary chat questions remain questions; ambiguous input defaults to rewriting. Strict output schema carries task metadata to the helper status only; clipboard/game transport remains plain text. Reply drafts can omit numbers merely quoted in an incoming question, so exact numeral equality applies only to rewrites. Required facts, intent recognition and reply numbers still need player review. See [reply-drafting rules and evaluation](REPLY-DRAFTING.md). v0.7.2 permits several sentences developing one comic premise in Expressive mode, including rhetorical expansion of a supplied excuse or fictional connection. It still forbids invented operational facts and skill promises; urgent coordination stays short. See [comic voice rules](PARODY-VOICE.md).
 
 ## Scene context
 
@@ -62,6 +62,6 @@ The ctypes allocations, locks and memmove in clipboard.py operate on the compani
 
 ## Evidence and limits
 
-The v0.7.1 suite has 110 checks, including 39 Lua simulations with the optional developer-only Lupa runtime. A hidden Windows UI construction check uses offline settings and a fake clipboard. Two fixed synthetic drafts passed the Lua-v4-to-Windows-to-provider path in v0.7.0. The v0.7.1 prompt separately passed 12 synthetic intent cases, including three paraphrases absent from the prompt examples. These are not live game tests. Historical model reports retain their dates/prompt hashes and do not certify game operation. CI runs local tests and packaging without API keys or paid calls.
+The v0.7.2 suite has 110 checks, including 39 Lua simulations with the optional developer-only Lupa runtime. A hidden Windows UI construction check uses offline settings and a fake clipboard. Two fixed synthetic drafts passed the Lua-v4-to-Windows-to-provider path in v0.7.0. The v0.7.1 prompt separately passed 12 synthetic intent cases, including three paraphrases absent from the prompt examples. The v0.7.2 prompt separately passed 15 synthetic live format/mode/task/basic-language checks, with manual quality review. These are not live game tests. Historical model reports retain their dates/prompt hashes and do not certify game operation. CI runs local tests and packaging without API keys or paid calls.
 
 The source manifest and package checks allow a reviewer to relate source files to the published source bundles. A Git tag identifies a revision; hashes identify particular file bytes. Neither proves which software someone actually ran, guarantees account safety, or resolves naming/chat-content policy questions. Blizzard retains its own policy and enforcement decisions.

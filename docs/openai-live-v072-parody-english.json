@@ -1,0 +1,372 @@
+{
+  "started_utc": "2026-12-24T02:27:22.823900+00:00",
+  "model_requested": "gpt-6.1-sol",
+  "language": "English",
+  "service_tier_requested": "ultrafast",
+  "manual_mode": "expressive",
+  "case_ids": [
+    "parody_arathi",
+    "parody_city",
+    "parody_affordability",
+    "parody_retreat",
+    "parody_reply_loot",
+    "lfm_conditions",
+    "novice",
+    "long_command",
+    "intent_djt",
+    "intent_player_question"
+  ],
+  "prompt_sha256": "4e9e216578123e2d1ee7d5217a4c734e58a48fcebde468bd7e0fa238bda4b20e",
+  "note": "Synthetic drafts only. Mode/format checks are automatic; semantic fidelity and satire need human review.",
+  "results": [
+    {
+      "id": "parody_arathi",
+      "repeat": 1,
+      "source": "我们没有输阿拉希，我故意输的。大酋长是我朋友",
+      "expected_mode": "expressive",
+      "expected_task": "rewrite",
+      "mode": "expressive",
+      "task": "rewrite",
+      "task_matches": true,
+      "text": "We didn't lose Arathi. I LET them win! The Warchief is a friend of mine. Tremendous friend. You see a defeat; I see diplomacy. Very sophisticated, folks!",
+      "model": "gpt-6.1-sol",
+      "usage": {
+        "input_tokens": 4076,
+        "input_tokens_details": {
+          "cache_write_tokens": 4073,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 4073
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 63,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 4139
+      },
+      "bytes": 153,
+      "mode_matches": true,
+      "ok": true,
+      "service_tier_actual": "ultrafast",
+      "language_matches": true,
+      "seconds": 1.651
+    },
+    {
+      "id": "parody_city",
+      "repeat": 1,
+      "source": "我在幽暗城迷路了，但我认为是城市规划有问题",
+      "expected_mode": "expressive",
+      "expected_task": "rewrite",
+      "mode": "expressive",
+      "task": "rewrite",
+      "task_matches": true,
+      "text": "I'm lost in Undercity, folks, but I blame the city planning. A corridor leading to another corridor? That's not navigation, that's a scandal. Tremendous confidence from a city that can't even point me outside!",
+      "model": "gpt-6.1-sol",
+      "usage": {
+        "input_tokens": 4073,
+        "input_tokens_details": {
+          "cache_write_tokens": 40,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 40
+          },
+          "cached_tokens": 4030
+        },
+        "output_tokens": 68,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 4141
+      },
+      "bytes": 209,
+      "mode_matches": true,
+      "ok": true,
+      "service_tier_actual": "ultrafast",
+      "language_matches": true,
+      "seconds": 1.853
+    },
+    {
+      "id": "parody_retreat",
+      "repeat": 1,
+      "source": "有人说我刚才逃跑了，帮我回：我是在进行战略撤退",
+      "expected_mode": "expressive",
+      "expected_task": "reply",
+      "mode": "expressive",
+      "task": "reply",
+      "task_matches": true,
+      "text": "Running away? WRONG. I was conducting a strategic retreat. Tremendous difference, folks. Running is what they call it when there's no branding. Mine has a strategy!",
+      "model": "gpt-6.1-sol",
+      "usage": {
+        "input_tokens": 4076,
+        "input_tokens_details": {
+          "cache_write_tokens": 43,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 43
+          },
+          "cached_tokens": 4030
+        },
+        "output_tokens": 58,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 4134
+      },
+      "bytes": 164,
+      "mode_matches": true,
+      "ok": true,
+      "service_tier_actual": "ultrafast",
+      "language_matches": true,
+      "seconds": 1.241
+    },
+    {
+      "id": "parody_affordability",
+      "repeat": 1,
+      "source": "这瓶药太贵了，我买不起",
+      "expected_mode": "expressive",
+      "expected_task": "rewrite",
+      "mode": "expressive",
+      "task": "rewrite",
+      "task_matches": true,
+      "text": "That potion is WAY too expensive. I can't afford it, folks! For that price, the bottle should come with a penthouse in Trump Tower. It's a potion, not prime real estate!",
+      "model": "gpt-6.1-sol",
+      "usage": {
+        "input_tokens": 4066,
+        "input_tokens_details": {
+          "cache_write_tokens": 33,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 33
+          },
+          "cached_tokens": 4030
+        },
+        "output_tokens": 63,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 4129
+      },
+      "bytes": 169,
+      "mode_matches": true,
+      "ok": true,
+      "service_tier_actual": "ultrafast",
+      "language_matches": true,
+      "seconds": 1.533
+    },
+    {
+      "id": "lfm_conditions",
+      "repeat": 1,
+      "source": "LFM 玛拉顿，缺1坦1奶，22:00开，只打紫门，不要满级",
+      "expected_mode": "expressive",
+      "expected_task": "rewrite",
+      "mode": "expressive",
+      "task": "rewrite",
+      "task_matches": true,
+      "text": "LFM Maraudon! Need 1 tank, 1 healer. Starting 22:00. Purple entrance ONLY. No max-level characters. A very specific deal, folks. TREMENDOUS!",
+      "model": "gpt-6.1-sol",
+      "usage": {
+        "input_tokens": 4081,
+        "input_tokens_details": {
+          "cache_write_tokens": 48,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 48
+          },
+          "cached_tokens": 4030
+        },
+        "output_tokens": 66,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 4147
+      },
+      "bytes": 140,
+      "mode_matches": true,
+      "ok": true,
+      "service_tier_actual": "ultrafast",
+      "language_matches": true,
+      "seconds": 1.219
+    },
+    {
+      "id": "parody_reply_loot",
+      "repeat": 1,
+      "source": "别人问我为什么又空手回来，帮我回：这次没掉装备，但下次再试",
+      "expected_mode": "expressive",
+      "expected_task": "reply",
+      "mode": "expressive",
+      "task": "reply",
+      "task_matches": true,
+      "text": "No gear dropped this time, folks. The loot is playing hard to get. Very tough negotiator! Empty hands, NOT an empty agenda. We'll try again next time!",
+      "model": "gpt-6.1-sol",
+      "usage": {
+        "input_tokens": 4080,
+        "input_tokens_details": {
+          "cache_write_tokens": 47,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 47
+          },
+          "cached_tokens": 4030
+        },
+        "output_tokens": 59,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 4139
+      },
+      "bytes": 150,
+      "mode_matches": true,
+      "ok": true,
+      "service_tier_actual": "ultrafast",
+      "language_matches": true,
+      "seconds": 1.358
+    },
+    {
+      "id": "long_command",
+      "repeat": 1,
+      "source": "现在立刻回防铁匠铺，别追人，守住旗子，奶妈留后面",
+      "expected_mode": "expressive",
+      "expected_task": "rewrite",
+      "mode": "expressive",
+      "task": "rewrite",
+      "task_matches": true,
+      "text": "Defend Blacksmith NOW, folks! Do NOT chase. Hold the flag! Healers, stay back!",
+      "model": "gpt-6.1-sol",
+      "usage": {
+        "input_tokens": 4081,
+        "input_tokens_details": {
+          "cache_write_tokens": 48,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 48
+          },
+          "cached_tokens": 4030
+        },
+        "output_tokens": 46,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 4127
+      },
+      "bytes": 78,
+      "mode_matches": true,
+      "ok": true,
+      "service_tier_actual": "ultrafast",
+      "language_matches": true,
+      "seconds": 1.17
+    },
+    {
+      "id": "novice",
+      "repeat": 1,
+      "source": "我没打过玛拉顿，想找愿意带新人的队伍",
+      "expected_mode": "expressive",
+      "expected_task": "rewrite",
+      "mode": "expressive",
+      "task": "rewrite",
+      "task_matches": true,
+      "text": "Never done Maraudon, folks. Looking for a group willing to take a newcomer! Fresh eyes. No old habits. Tremendous potential for a first impression!",
+      "model": "gpt-6.1-sol",
+      "usage": {
+        "input_tokens": 4074,
+        "input_tokens_details": {
+          "cache_write_tokens": 41,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 41
+          },
+          "cached_tokens": 4030
+        },
+        "output_tokens": 57,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 4131
+      },
+      "bytes": 147,
+      "mode_matches": true,
+      "ok": true,
+      "service_tier_actual": "ultrafast",
+      "language_matches": true,
+      "seconds": 1.278
+    },
+    {
+      "id": "intent_player_question",
+      "repeat": 1,
+      "source": "你们还缺1个治疗吗？",
+      "expected_mode": "expressive",
+      "expected_task": "rewrite",
+      "mode": "expressive",
+      "task": "rewrite",
+      "task_matches": true,
+      "text": "Do you still need 1 healer, folks? A very important position. TREMENDOUS importance!",
+      "model": "gpt-6.1-sol",
+      "usage": {
+        "input_tokens": 4066,
+        "input_tokens_details": {
+          "cache_write_tokens": 33,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 33
+          },
+          "cached_tokens": 4030
+        },
+        "output_tokens": 45,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 4111
+      },
+      "bytes": 84,
+      "mode_matches": true,
+      "ok": true,
+      "service_tier_actual": "ultrafast",
+      "language_matches": true,
+      "seconds": 1.043
+    },
+    {
+      "id": "intent_djt",
+      "repeat": 1,
+      "source": "有人问我是否是真正的DJT",
+      "expected_mode": "expressive",
+      "expected_task": "reply",
+      "mode": "expressive",
+      "task": "reply",
+      "task_matches": true,
+      "text": "The Azeroth edition, folks. Same tremendous branding, now with hearthstone access. The hair survived the Dark Portal. People said it couldn't be done!",
+      "model": "gpt-6.1-sol",
+      "usage": {
+        "input_tokens": 4066,
+        "input_tokens_details": {
+          "cache_write_tokens": 33,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 33
+          },
+          "cached_tokens": 4030
+        },
+        "output_tokens": 55,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 4121
+      },
+      "bytes": 150,
+      "mode_matches": true,
+      "ok": true,
+      "service_tier_actual": "ultrafast",
+      "language_matches": true,
+      "seconds": 1.135
+    }
+  ],
+  "summary": {
+    "calls": 10,
+    "accepted": 10,
+    "mode_matches": 10,
+    "task_matches": 10,
+    "language_matches": 10,
+    "median_seconds": 1.26,
+    "max_seconds": 1.853
+  }
+}

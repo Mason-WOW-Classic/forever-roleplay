@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "project": "ForeverRP",
-  "version": "0.7.1",
+  "version": "0.7.2",
   "files": [
     {
       "path": ".gitattributes",
@@ -30,8 +30,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 19485,
-      "sha256": "753798217cde4179ab129e6e9c0ac4420585fa695454f7789c5af5d2014b21cc"
+      "bytes": 20653,
+      "sha256": "0951af5e6edf3da7745b245d4d0200304c9115b77eab51d250cd81cb14043773"
     },
     {
       "path": "Start.cmd",
@@ -51,17 +51,17 @@
     {
       "path": "addon/ForeverRP/Core.lua",
       "bytes": 2940,
-      "sha256": "338cea6097400540822da50a97d24c24b514afbfbc16ff38a864d3901fdc2485"
+      "sha256": "257d04dbd58b167f7f11acb6f7e8deb13b42ea6cde8fff048c3f5b042ba81435"
     },
     {
       "path": "addon/ForeverRP/ForeverRP.toc",
       "bytes": 216,
-      "sha256": "88231bb68b50f9b422d1a9ef3e9dae4ca7dcb8e9a0b32d6ba9b00f6727556731"
+      "sha256": "53b2c2832916b6588351f6b6d25081f069e5d7eef0294583c2fe8bec86ff0501"
     },
     {
       "path": "addon/ForeverRP/ForeverRP_Forever.toc",
       "bytes": 216,
-      "sha256": "88231bb68b50f9b422d1a9ef3e9dae4ca7dcb8e9a0b32d6ba9b00f6727556731"
+      "sha256": "53b2c2832916b6588351f6b6d25081f069e5d7eef0294583c2fe8bec86ff0501"
     },
     {
       "path": "addon/ForeverRP/LICENSE",
@@ -81,7 +81,7 @@
     {
       "path": "companion/__init__.py",
       "bytes": 106,
-      "sha256": "b4521be6504a86e7d9c3d126e14682fb4e041ed1e966af90109cce46a6642b21"
+      "sha256": "c041346df5cb6202463732c29c0a4d2bd9f7072abff09ba16d4a69057ccc43fe"
     },
     {
       "path": "companion/app.py",
@@ -95,8 +95,8 @@
     },
     {
       "path": "companion/core.py",
-      "bytes": 34463,
-      "sha256": "282379d82d00c4a76d15d89ba2a2fe0f92e8b388bb19de65ee92a3eeee104168"
+      "bytes": 38099,
+      "sha256": "49939563bd5169df737e6f8a16d67feef80898cba8d3e7c9ce8ef763e5bf3fdf"
     },
     {
       "path": "config.example.json",
@@ -105,18 +105,18 @@
     },
     {
       "path": "docs/ACCEPTANCE.md",
-      "bytes": 8139,
-      "sha256": "8b96ff61fb6bbaa9849a383fe711ac2418ea37fd12991404d60aaa8be85c6a6b"
+      "bytes": 8564,
+      "sha256": "73e741416e462a4c5c28e0ff6c53cf19b045dbef3d3a1549c12cd1c26044bd4d"
     },
     {
       "path": "docs/ARCHITECTURE.md",
-      "bytes": 8115,
-      "sha256": "62f81a4d9f148f039d61039cfad0756c373a79803f0c839356ecea783ab1575c"
+      "bytes": 8535,
+      "sha256": "fadb281cfcff0a4dd7f1e789da99d5ab4a8a58bee754fe66177f16308cc49e63"
     },
     {
       "path": "docs/COMPACT-WORKFLOW.md",
-      "bytes": 4946,
-      "sha256": "c7c2f0a5c055e0abb13ba349bd78829a9197134285b42b7f3b2bbfba93af2270"
+      "bytes": 5184,
+      "sha256": "b021fd14c406e16c7d1328dfacd0f047d007252e7775ad08714f10f3ede586ae"
     },
     {
       "path": "docs/CONTEXT.md",
@@ -130,8 +130,8 @@
     },
     {
       "path": "docs/EXPRESSIVE-STYLE.md",
-      "bytes": 6021,
-      "sha256": "cb227a123e3ce1844e0e63ccc64d8c418b45ab405a919dfc2fa68c044e40760a"
+      "bytes": 6384,
+      "sha256": "47ab63d8286afa0e744c1384a8f6e87df224cbfd3a5e468b50cf107fb63f1314"
     },
     {
       "path": "docs/FLAGSHIP-COMPARISON.md",
@@ -145,13 +145,18 @@
     },
     {
       "path": "docs/MANUAL-SMOKE-TEST.md",
-      "bytes": 5350,
-      "sha256": "44d18051a72cd9a6bfde9374bc22790e6fb90843fcecfffbdaf4b20b3cf35a34"
+      "bytes": 6034,
+      "sha256": "3660a58d37e838c750b39320008537b3f98c11d51d7b5e8109059c143750d14b"
     },
     {
       "path": "docs/OPENAI-EVALUATION.md",
       "bytes": 6737,
       "sha256": "d67bf017cb0374f382d0c3c2ea7b29f42f47e95bb0d8efb81b17f1291c20cac0"
+    },
+    {
+      "path": "docs/PARODY-VOICE.md",
+      "bytes": 5716,
+      "sha256": "f23468980be95f7f11c983c950c1ebcd8b4af9aa310215e9912d9b9d0feefa9e"
     },
     {
       "path": "docs/RECENT-KILLS.md",
@@ -166,12 +171,12 @@
     {
       "path": "docs/RELEASE-VERIFICATION.md",
       "bytes": 1724,
-      "sha256": "6c6cbfe0416bb2bd316d1898c2befe78a3abe3f92bc57fad5804dcdd993ecd48"
+      "sha256": "33bc55b88b399802e5b7f35c94c1bd66c7dccce059e583e36eaeb4a2cff7ad45"
     },
     {
       "path": "docs/REPLY-DRAFTING.md",
-      "bytes": 5124,
-      "sha256": "b0410defb3125e6b67986df6fe79e3d51c480571ac5b4ce5ca9bdd9be583b063"
+      "bytes": 5327,
+      "sha256": "c96b3fc4cd3b2c73545e41d4b062a485a248ade066b968d4bbb926cbceeec88f"
     },
     {
       "path": "docs/SOL-MANUAL-EVALUATION.md",
@@ -334,6 +339,21 @@
       "sha256": "a07337632246a5d0eef95642fe9daa520bfd4f26a77b00a52a7859571ffed1d3"
     },
     {
+      "path": "docs/openai-live-v072-parody-chinese.json",
+      "bytes": 2843,
+      "sha256": "f658a51f0c7ff60ac973833778f622d866f821a6212f05cef6669cf09f56e4f3"
+    },
+    {
+      "path": "docs/openai-live-v072-parody-english.json",
+      "bytes": 11549,
+      "sha256": "a970328a780f8c98fe87fa4bc737622d1342e69ed51d4886fe2c91c24bae4d3f"
+    },
+    {
+      "path": "docs/openai-live-v072-parody-normal.json",
+      "bytes": 3656,
+      "sha256": "0c5961b34820d7eeb2afd66913ccc198beda6303445c066369316716a989562e"
+    },
+    {
       "path": "docs/openai-live-verified-chinese.json",
       "bytes": 7332,
       "sha256": "79d114a4c886227f914ac64ae908bdcf50e33ab961422e67385d3cc463e9df98"
@@ -395,8 +415,8 @@
     },
     {
       "path": "tools/live_eval.py",
-      "bytes": 10594,
-      "sha256": "5149af47114cd4b94e00747b3c10a85719a5e258d1091831c442f3386fce2758"
+      "bytes": 11111,
+      "sha256": "5236576099d0ffcc4200ffc8f93f6b4a90533afda4a15f2ad1f22a80a374a69d"
     },
     {
       "path": "tools/provenance.py",
